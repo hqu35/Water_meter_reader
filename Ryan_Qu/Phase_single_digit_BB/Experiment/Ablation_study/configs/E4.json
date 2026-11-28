@@ -1,0 +1,21 @@
+{
+  "experiment": "E4",
+  "training_sources": [
+    "diffusion",
+    "graphics"
+  ],
+  "validation": "fixed_real_val_40",
+  "test": "fixed_real_test_100",
+  "model": "yolo26n-pose.pt",
+  "epochs": 45,
+  "imgsz": 640,
+  "batch": 16,
+  "patience": 20,
+  "seed": 42,
+  "device": 0,
+  "fliplr": 0.0,
+  "flipud": 0.0,
+  "status": "paused",
+  "cluster_id": 9040476,
+  "limitation": "Real validation and test images were used in diffusion generation/LoRA training"
+}
