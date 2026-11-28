@@ -1,0 +1,6 @@
+{
+  "real_train": 524,
+  "real_val": 40,
+  "real_test": 100,
+  "graphics_train": 300
+}

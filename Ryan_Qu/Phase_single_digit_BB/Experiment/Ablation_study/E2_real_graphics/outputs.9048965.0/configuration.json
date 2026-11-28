@@ -1,0 +1,22 @@
+{
+  "experiment": "E2",
+  "args": {
+    "epochs": 45,
+    "imgsz": 640,
+    "batch": 16,
+    "patience": 20,
+    "seed": 42,
+    "device": 0,
+    "fliplr": 0.0,
+    "flipud": 0.0,
+    "workers": 4,
+    "save_period": 10,
+    "project": "/var/lib/condor/execute/slot2/dir_2813322/scratch/results",
+    "name": "training",
+    "exist_ok": true
+  },
+  "ultralytics": "8.4.216",
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "gpu": "NVIDIA L40S"
+}
