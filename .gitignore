@@ -1,1 +1,15 @@
 .DS_Store
+
+# Stray legacy worker copy at repository root
+/stage1_python_worker/
+
+# Stage III dataset
+/stage_recognition_shared_dataset/train/
+/stage_recognition_shared_dataset/val/
+/stage_recognition_shared_dataset/test/
+
+# Model checkpoints
+*.pt
+*.pth
+*.ckpt
+/stage_recognition_shared_dataset.zip

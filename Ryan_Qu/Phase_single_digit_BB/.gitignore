@@ -3,3 +3,7 @@
 *.pt
 __pycache__/
 *.py[cod]
+
+# Local synthetic inputs and retired annotation tool
+/synth_data_2000_dataset/
+/2000_label_auto_complete_manual_annotation/
