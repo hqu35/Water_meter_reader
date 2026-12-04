@@ -4,25 +4,23 @@ The Stage I files are under `Ryan_Qu/Phase_detection/`. Run the commands in
 this documentation from within that directory.
 Existing archived experiment records may contain their original absolute paths.
 
-Stage I localizes a mechanical meter's digit register with a trained YOLO11n-OBB
-model. An independent integration experiment rotates the full image using the
-predicted register, asks a hosted orientation classifier whether a 180° correction
-is needed, and extracts the final register crop. Human review of orientation
-predictions is ongoing; Stage II digit localization is future work.
-
-Start with the [Stage I guide](docs/STAGE1_OBB.md) for architecture, experiments,
-results and reproduction. The [integration guide](docs/STAGE1_INTEGRATION.md)
-describes the separate full-image orientation experiment.
+Stage I detects the register with a YOLO11n-OBB model. `register_detection/`
+contains conversion, training, evaluation, and detection. `register_rectification/`
+turns an oriented detection into a horizontal register crop.
+See the [Stage I guide](docs/STAGE1_OBB.md) for results and reproduction.
 
 | Path | Purpose |
 |---|---|
-| `stage1_python_worker/obb/` | OBB geometry, preparation, optional annotation previews, training, evaluation and inference. |
+| `register_detection/` | Dataset conversion, detector training, evaluation and inference. |
+| `register_rectification/` | Horizontal register cropping and the detection-to-crop pipeline. |
+| `auxiliary/` | Shared OBB geometry. |
+| `stage1_python_worker/obb/` | Existing configuration, full-image rotation and legacy Colab transport. |
 | `Dataset_Manifest/` | Original Stage I image and mask selection. |
 | `environment_setup/` | Python dependency files for Stage I and historical pilot environments. |
 | `configs/stage1_obb.json` | Frozen Stage I configuration. |
 | `dataset/stage_I_Register_OBB/` | Local 2,400 train / 400 validation / 800 test subset, labels and frozen split metadata. |
 | `../shared_dataset/dryad_word_wheel/raw/` | Original Dryad ZIP. |
-| `Stage 1 OBB Experiment Results/` | Git-visible training plot and final validation/test metrics. |
+| `Stage_1_OBB_Experiment_Results/` | Git-visible training plot and final validation/test metrics. |
 | `outputs/` | Local experiment outputs, checkpoint, human-review data and results. |
 | `tests/` | Geometry, data integrity, workflow and integration tests. |
 | `notes/` | Supplementary study notes. |

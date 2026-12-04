@@ -30,8 +30,7 @@ label is one class-0 register followed by four ordered, normalized corners:
 record the identities used in the experiment.
 
 Preparation checks the source splits, image/mask pairing and dimensions,
-and OBB geometry as it converts the data. Before training or evaluation, the
-worker checks that the requested splits contain the intended image/label pairs. Neither requires approval files. Historical
+and OBB geometry as it converts the data. Historical
 [annotation sheets](../register_BB_annotation_inspection/annotation/README.md)
 remain available for inspection.
 
@@ -51,7 +50,7 @@ held-out test set did not select the checkpoint.
 Ultralytics computes these AP metrics with probabilistic rotated IoU. The
 saved exact polygon-IoU operating-point report is a separate diagnostic.
 Neither measures orientation accuracy or digit-reading accuracy. See the
-[training and validation curves](../Stage%201%20OBB%20Experiment%20Results/stage1_obb_results.png).
+[training and validation curves](../Stage_1_OBB_Experiment_Results/stage1_obb_results.png).
 
 ## Reproducibility and local artifacts
 
@@ -63,66 +62,36 @@ environment details, and frozen dataset inventory. Back up the raw archive,
 source inventory, split manifest, and checkpoint separately: they are not
 included in a fresh Git clone.
 
-**Prepare a fresh run.** Supply the original ZIP and frozen `selection.json`;
-`prepare` reuses those identities. To regenerate an existing prepared dataset,
-rerun the same command with `prepare --replace`. It builds the new dataset first
-and replaces the generated image, mask, and label directories, manifests, and
-YOLO YAML. The input ZIP, selection file, and other files stay in place. Put
-`--root` before the subcommand.
+**Prepare a fresh run.** From `Phase_detection/`, provide the original ZIP and
+frozen selection. Use `--replace` only when regenerating a prepared dataset.
 
 ```bash
 python -m pip install -r environment_setup/requirements-stage1-obb.txt
 RUN=outputs/stage1_obb/reproduction
-SOURCE=../shared_dataset/dryad_word_wheel/raw
-SELECTION=Dataset_Manifest/stage1_original_selection.json
-
-python -m stage1_python_worker --root "$RUN" prepare \
-  --archive "$SOURCE/Word-Wheel_Water_Meter_Dataset.zip" \
-  --selection "$SELECTION"
-python -m stage1_python_worker --root "$RUN" validate
-# Optional: render annotation and crop previews to a new directory.
-python -m stage1_python_worker --root "$RUN" preview --output outputs/obb_preview
+python -m register_detection.convert_masks_to_yolo_obb --root "$RUN" \
+  --archive ../shared_dataset/dryad_word_wheel/raw/Word-Wheel_Water_Meter_Dataset.zip \
+  --selection Dataset_Manifest/stage1_original_selection.json
+python -m register_detection.train --root "$RUN"
+python -m register_detection.evaluate --root "$RUN" --weights /path/to/best.pt
 ```
 
-Adjust `SOURCE` to your local archive location. The prepared data for this
-command goes in `$RUN/dataset/stageOneOBB/`. Without `--root`, the worker uses the existing
-`dataset/stage_I_Register_OBB/` folder. This guide rebuilds from the frozen
-inventory rather than changing the archived dataset.
+Training and evaluation require a CUDA GPU. The previous Colab CLI wrapper is
+retained temporarily; a replacement notebook has not yet been implemented.
+The exact polygon-IoU diagnostic above describes the historical experiment and
+is not part of the current evaluation script.
 
-**Train and evaluate on Colab.** Use the existing authorized `cs539-stage1`
-T4 session. After syncing, make sure the runtime has the dependencies in
-`environment_setup/requirements-stage1-obb.txt` while retaining Colab's CUDA PyTorch build. The
-worker uses `/content/cs539_stage1_obb` on Colab; it refuses to overwrite an
-existing prepared dataset or run. Preserve old results and use a runtime where
-that remote working path is unused for a fresh run.
+**Detector-only inference:**
 
 ```bash
-python -m stage1_python_worker colab status
-python -m stage1_python_worker colab sync
-python -m stage1_python_worker --root "$RUN" colab push-prepared
-python -m stage1_python_worker colab gpu
-python -m stage1_python_worker colab train --background
-# After training completes successfully:
-python -m stage1_python_worker colab evaluate --background
-# After evaluation completes successfully:
-python -m stage1_python_worker colab package
-python -m stage1_python_worker --root "$RUN" colab fetch
-```
-
-Background commands write `train.log` and `evaluate.log` under the Colab
-working path. Fetch saves the result bundle and extracted `artifacts/` under
-`$RUN`.
-
-**Run detector-only inference.** Use an EXIF-normalized image and a new output
-directory.
-
-```bash
-python -m stage1_python_worker predict \
-  --weights outputs/stage1_obb/final_run/artifacts/runs/register_yolo11n_obb/weights/best.pt \
-  --image /path/to/meter.jpg \
+python -m register_detection.inference --weights /path/to/best.pt --image /path/to/meter.jpg \
   --output outputs/stage1_obb/example
 ```
 
-The command writes `prediction.jpg`, `prediction.json`, and, when a register is
-detected, `register_crop.png`. For the local orientation model and its input
-contract, see the [orientation classifier guide](../../Phase_orientation_classifier/README.md).
+The detector predicts the OBB. To also generate a horizontal crop, run:
+
+```bash
+python -m register_rectification.run_pipeline --weights /path/to/best.pt \
+  --image /path/to/meter.jpg --output outputs/stage1_obb/example_crop
+```
+
+A horizontal crop may still be upside down.

@@ -1,8 +1,5 @@
-# Stage I worker
+# Stage I support
 
-Run `python -m stage1_python_worker --help`. All detector commands execute OBB.
-
-- `cli.py`, `__main__.py`: one command entry point; optional `obb` prefix accepted.
-- `config.py`: repository identity and source checksums/upload inventory.
-- `obb/`: oriented conversion, review, training, evaluation, inference and transport.
-- `utils/`: JSON, checksums and safe ZIP extraction.
+`obb/` contains configuration, full-image rotation and the existing Colab
+transport. `utils/` contains JSON, checksum and ZIP helpers. Detection and
+register rectification are organized in the sibling directories at Stage I root.
