@@ -13,6 +13,7 @@ def artifacts_dir(root):
 
 def source_files():
     return [
+        REPO / "train.py",
         REPO / "configs/stage1_obb.json",
         REPO / "environment_setup/requirements-stage1.txt",
         REPO / "environment_setup/requirements-stage1-obb.txt",

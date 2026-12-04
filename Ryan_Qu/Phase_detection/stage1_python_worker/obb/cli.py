@@ -46,7 +46,7 @@ def main(argv=None):
 
         package(args.root)
     elif args.command == "gpu":
-        from ..training.trainer import verify_gpu
+        from train import verify_gpu
 
         verify_gpu(args.root)
     elif args.command == "download":
@@ -71,7 +71,7 @@ def main(argv=None):
 
         render_preview(args.root, args.output)
     elif args.command == "train":
-        from .training import train
+        from train import train
 
         train(args.root)
     elif args.command == "evaluate":

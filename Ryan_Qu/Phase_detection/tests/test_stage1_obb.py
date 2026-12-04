@@ -21,7 +21,7 @@ from stage1_python_worker.obb.geometry import (
     rotated_iou,
 )
 from stage1_python_worker.obb.evaluation import match_detections
-from stage1_python_worker.obb.training import train, training_arguments
+from train import train, training_arguments
 
 
 class OBBGeometryTests(unittest.TestCase):
@@ -193,7 +193,7 @@ class OBBGeometryTests(unittest.TestCase):
 class OBBWorkflowTests(unittest.TestCase):
     def test_train_missing_dataset_stops_before_gpu(self):
         with tempfile.TemporaryDirectory() as directory:
-            with patch("stage1_python_worker.obb.training.verify_gpu") as gpu:
+            with patch("train.verify_gpu") as gpu:
                 with self.assertRaises(FileNotFoundError):
                     train(Path(directory))
                 gpu.assert_not_called()
@@ -369,10 +369,10 @@ class OBBIntegrationTests(unittest.TestCase):
             with (
                 patch.dict(config.CONFIG, settings),
                 patch.dict("sys.modules", ultralytics=fake),
-                patch("stage1_python_worker.obb.training.verify_gpu"),
-                patch("stage1_python_worker.obb.training.normalize_checkpoints"),
+                patch("train.verify_gpu"),
+                patch("train.normalize_checkpoints"),
                 patch(
-                    "stage1_python_worker.obb.training.subprocess.check_output",
+                    "train.subprocess.check_output",
                     return_value="",
                 ),
                 patch.dict("os.environ"),
