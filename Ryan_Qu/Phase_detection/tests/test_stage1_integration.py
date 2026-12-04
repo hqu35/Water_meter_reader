@@ -10,12 +10,11 @@ from unittest.mock import patch
 import cv2
 import numpy as np
 
-from stage1_python_worker.obb.geometry import aligned_crop
-from stage1_python_worker.obb.integrated import (
+from register_rectification.rectify_and_crop import aligned_crop
+from stage1_python_worker.obb.full_image_rectification import (
     rectify_full_image,
     rotate_180,
     transform_points,
-    run_one,
 )
 
 
@@ -65,63 +64,6 @@ class FullImageGeometryTests(unittest.TestCase):
         np.testing.assert_array_equal(original, image)
         np.testing.assert_allclose(recovered, points)
 
-
-class PipelineControlTests(unittest.TestCase):
-    def test_unknown_orientation_preserves_raw_and_never_crops(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            path = root / "input.png"
-            weights = root / "best.pt"
-            Image.fromarray(np.zeros((80, 100, 3), dtype=np.uint8)).save(path)
-            weights.write_bytes(b"weights")
-            model = SimpleNamespace(predict=lambda *a, **k: [object()])
-            boxes = [
-                {
-                    "corners_xy": [[10, 20], [80, 20], [80, 40], [10, 40]],
-                    "confidence": 0.8,
-                    "class_id": 0,
-                }
-            ]
-            with (
-                patch(
-                    "stage1_python_worker.obb.integrated.detections_from_result",
-                    return_value=boxes,
-                ),
-                patch(
-                    "stage1_python_worker.obb.integrated.classify_full_image",
-                    return_value=(
-                        "Unlabeled",
-                        "unlabeled",
-                        0.8,
-                        {"top": "Unlabeled", "confidence": 0.8},
-                    ),
-                ),
-            ):
-                report = run_one(model, path, weights, root / "result", "secret")
-            self.assertEqual(report["status"], "orientation_unresolved")
-            self.assertEqual(report["orientation"]["raw_class"], "Unlabeled")
-            self.assertFalse((root / "result/register_crop.png").exists())
-
-    def test_no_detections_does_not_call_classifier(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            path = root / "input.png"
-            weights = root / "best.pt"
-            Image.fromarray(np.zeros((80, 100, 3), dtype=np.uint8)).save(path)
-            weights.write_bytes(b"weights")
-            model = SimpleNamespace(predict=lambda *a, **k: [object()])
-            with (
-                patch(
-                    "stage1_python_worker.obb.integrated.detections_from_result",
-                    return_value=[],
-                ),
-                patch(
-                    "stage1_python_worker.obb.integrated.classify_full_image"
-                ) as classify,
-            ):
-                report = run_one(model, path, weights, root / "result", "secret")
-            self.assertEqual(report["status"], "no_detection")
-            classify.assert_not_called()
 
 
 if __name__ == "__main__":

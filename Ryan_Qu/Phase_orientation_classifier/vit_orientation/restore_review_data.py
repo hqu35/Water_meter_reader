@@ -16,9 +16,10 @@ ROOT = Path(__file__).resolve().parents[2]
 PHASE = ROOT / "Phase_detection"
 # Stage I is a sibling project used by this replay script.
 sys.path.insert(0, str(PHASE))
-from stage1_python_worker.obb.geometry import aligned_crop, rectangle_from_mask  # noqa: E402
-from stage1_python_worker.obb.inference import detections_from_result  # noqa: E402
-from stage1_python_worker.obb.integrated import rectify_full_image, rotate_180  # noqa: E402
+from register_rectification.rectify_and_crop import aligned_crop
+from auxiliary.geometry import rectangle_from_mask  # noqa: E402
+from register_detection.inference import detections_from_result  # noqa: E402
+from stage1_python_worker.obb.full_image_rectification import rectify_full_image, rotate_180  # noqa: E402
 
 
 def read_rgb(path):

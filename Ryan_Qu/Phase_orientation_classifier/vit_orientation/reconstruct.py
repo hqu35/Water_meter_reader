@@ -14,8 +14,9 @@ import numpy as np
 PROJECT = Path(__file__).resolve().parents[1].parent
 # Stage I is a sibling project used by this replay script.
 sys.path.insert(0, str(PROJECT / "Phase_detection"))
-from stage1_python_worker.obb.geometry import rectangle_from_mask, aligned_crop  # noqa: E402
-from stage1_python_worker.obb.integrated import rectify_full_image  # noqa: E402
+from auxiliary.geometry import rectangle_from_mask
+from register_rectification.rectify_and_crop import aligned_crop  # noqa: E402
+from stage1_python_worker.obb.full_image_rectification import rectify_full_image  # noqa: E402
 
 
 def run():

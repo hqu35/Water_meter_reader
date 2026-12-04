@@ -107,8 +107,8 @@ def run(args):
     from .model import OrientationPredictor
 
     sys.path.insert(0, str(PHASE))
-    from stage1_python_worker.obb.inference import detections_from_result
-    from stage1_python_worker.obb.integrated import rectify_full_image
+    from register_detection.inference import detections_from_result
+    from stage1_python_worker.obb.full_image_rectification import rectify_full_image
 
     selection = freeze(args.output, args.count, args.seed, args.input_dir)
     if not torch.backends.mps.is_available():

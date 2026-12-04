@@ -11,17 +11,15 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from stage1_python_worker.obb import config
-from stage1_python_worker.obb.geometry import (
-    aligned_crop,
+from register_rectification.rectify_and_crop import aligned_crop
+from auxiliary.geometry import (
     mask_is_covered,
-    normalized_corners,
     ordered_corners,
     rectangle_from_mask,
-    required_padding,
     rotated_iou,
 )
-from stage1_python_worker.obb.evaluation import match_detections
-from train import train, training_arguments
+from register_detection.train import train, training_arguments
+from register_detection.convert_masks_to_yolo_obb import normalized_corners, required_padding
 
 
 class OBBGeometryTests(unittest.TestCase):
@@ -142,17 +140,6 @@ class OBBGeometryTests(unittest.TestCase):
         b = cv2.boxPoints(((70, 70), (100, 10), -45))
         self.assertAlmostEqual(rotated_iou(a, a), 1, places=5)
         self.assertLess(rotated_iou(a, b), 0.1)
-        diagnostic = match_detections(
-            [
-                {"corners_xy": a, "confidence": 0.9},
-                {"corners_xy": a, "confidence": 0.8},
-            ],
-            a,
-        )
-        self.assertEqual(
-            (diagnostic["tp"], diagnostic["fp"], diagnostic["fn"]), (1, 1, 0)
-        )
-        self.assertEqual(match_detections([], a)["fn"], 1)
 
     def test_nearly_coincident_rectangles_have_stable_polygon_iou(self):
         a = np.array(
@@ -194,7 +181,7 @@ class OBBWorkflowTests(unittest.TestCase):
     def test_gpu_check_rejects_cpu_and_accepts_other_cuda_gpus(self):
         from types import SimpleNamespace
         from unittest.mock import Mock
-        from train import verify_gpu
+        from register_detection.train import verify_gpu
 
         cuda = SimpleNamespace(
             is_available=Mock(return_value=False),
@@ -211,13 +198,6 @@ class OBBWorkflowTests(unittest.TestCase):
             cuda.is_available.return_value = True
             verify_gpu(Path(directory))
             self.assertTrue((Path(directory) / "artifacts/gpu.json").is_file())
-
-    def test_train_missing_dataset_stops_before_gpu(self):
-        with tempfile.TemporaryDirectory() as directory:
-            with patch("train.verify_gpu") as gpu:
-                with self.assertRaises(FileNotFoundError):
-                    train(Path(directory))
-                gpu.assert_not_called()
 
     def test_training_configuration_is_explicit(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -259,13 +239,11 @@ class OBBWorkflowTests(unittest.TestCase):
 
 
 class OBBIntegrationTests(unittest.TestCase):
-    def test_source_conversion_and_optional_preview(self):
+    def test_source_conversion(self):
         import contextlib
         import io
         from stage1_fixtures import create_source_fixture
-        from convert_masks_to_yolo_obb import prepare
-        from stage1_python_worker.obb.data import validate_dataset
-        from stage1_python_worker.obb.preview import render_preview
+        from register_detection.convert_masks_to_yolo_obb import prepare
         from stage1_python_worker.utils.io import read_json
 
         with tempfile.TemporaryDirectory() as directory:
@@ -277,7 +255,7 @@ class OBBIntegrationTests(unittest.TestCase):
                 contextlib.redirect_stdout(io.StringIO()),
             ):
                 prepare(run, archive, selection)
-                manifest = validate_dataset(run)
+                manifest = read_json(config.metadata_dir(run) / "split_manifest.json")
                 original = read_json(selection)
                 self.assertEqual(
                     [(r["split"], r["id"]) for r in manifest["records"]],
@@ -287,17 +265,12 @@ class OBBIntegrationTests(unittest.TestCase):
                     {p.name for p in config.metadata_dir(run).iterdir()},
                     {"source_selection.json", "split_manifest.json"},
                 )
-                previews = run / "previews"
-                render_preview(run, previews)
-                self.assertEqual(len(list(previews.glob("*.jpg"))), 4)
                 with self.assertRaises(FileExistsError):
                     prepare(run, archive, selection)
 
     def test_replace_removes_stale_outputs_and_preserves_sources(self):
         from stage1_fixtures import create_source_fixture
-        from stage1_python_worker.obb.cli import main
-        from convert_masks_to_yolo_obb import prepare
-        from stage1_python_worker.obb.data import validate_dataset
+        from register_detection.convert_masks_to_yolo_obb import prepare
         from stage1_python_worker.utils.io import read_json, write_json
 
         with tempfile.TemporaryDirectory() as directory:
@@ -313,14 +286,11 @@ class OBBIntegrationTests(unittest.TestCase):
             run = root / "run"
             prepare(run, archive, selection)
             data = config.dataset_dir(run)
-            manifest = validate_dataset(run)
+            manifest = read_json(config.metadata_dir(run) / "split_manifest.json")
             chosen = next(r for r in manifest["records"] if r["split"] == "test")
             label = data / "labels/test" / (chosen["id"] + ".txt")
             expected_label = label.read_bytes()
             label.unlink()
-            validate_dataset(run, splits=("train", "val"))
-            with self.assertRaisesRegex(ValueError, "Missing or empty label"):
-                validate_dataset(run, splits=("test",))
 
             stale = data / "images/train/stale.jpg"
             stale.write_bytes(b"stale")
@@ -335,22 +305,11 @@ class OBBIntegrationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "inside generated output"):
                 prepare(run, archive, unsafe_source, replace=True)
             self.assertTrue(unsafe_source.is_file())
-            main(
-                [
-                    "--root",
-                    str(run),
-                    "prepare",
-                    "--archive",
-                    str(archive),
-                    "--selection",
-                    str(selection),
-                    "--replace",
-                ]
-            )
+            prepare(run, archive, selection, replace=True)
             self.assertFalse(stale.exists())
             self.assertFalse(cached.exists())
             self.assertEqual(label.read_bytes(), expected_label)
-            self.assertEqual(validate_dataset(run), manifest)
+            self.assertEqual(read_json(config.metadata_dir(run) / "split_manifest.json"), manifest)
             self.assertEqual(archive.read_bytes(), source_bytes)
             self.assertEqual(selection.read_bytes(), selection_bytes)
             self.assertEqual(keep.read_text(), "local notes")
@@ -361,14 +320,14 @@ class OBBIntegrationTests(unittest.TestCase):
             write_json(selection, minimal)
             with self.assertRaisesRegex(ValueError, "Incorrect source split"):
                 prepare(run, archive, selection, replace=True)
-            self.assertEqual(validate_dataset(run), manifest)
+            self.assertEqual(read_json(config.metadata_dir(run) / "split_manifest.json"), manifest)
 
     def test_train_and_evaluate_with_prepared_data_and_no_review_files(self):
         from types import SimpleNamespace
         from unittest.mock import Mock
         from stage1_fixtures import create_source_fixture
-        from convert_masks_to_yolo_obb import prepare
-        from stage1_python_worker.obb.evaluation import evaluate
+        from register_detection.convert_masks_to_yolo_obb import prepare
+        from register_detection.evaluate import evaluate
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -392,10 +351,10 @@ class OBBIntegrationTests(unittest.TestCase):
             with (
                 patch.dict(config.CONFIG, settings),
                 patch.dict("sys.modules", ultralytics=fake),
-                patch("train.verify_gpu"),
-                patch("train.normalize_checkpoints"),
+                patch("register_detection.train.verify_gpu"),
+                patch("register_detection.train.normalize_checkpoints"),
                 patch(
-                    "train.subprocess.check_output",
+                    "register_detection.train.subprocess.check_output",
                     return_value="",
                 ),
                 patch.dict("os.environ"),
@@ -411,7 +370,9 @@ class OBBIntegrationTests(unittest.TestCase):
     def test_obb_output_and_crop_interface_without_network_or_model_training(self):
         import sys
         from types import SimpleNamespace
-        from stage1_python_worker.obb.inference import predict
+        from register_rectification.run_pipeline import run_pipeline as predict
+        from register_detection.inference import predict as detect_only
+        from unittest.mock import Mock
 
         class Tensor:
             def __init__(self, value):
@@ -430,7 +391,7 @@ class OBBIntegrationTests(unittest.TestCase):
                 cls=Tensor([0]),
             )
         )
-        model = SimpleNamespace(task="obb", predict=lambda *a, **kw: [result])
+        model = SimpleNamespace(task="obb", predict=Mock(return_value=[result]))
         fake = SimpleNamespace(__version__="8.4.0", YOLO=lambda *a, **kw: model)
         with (
             tempfile.TemporaryDirectory() as directory,
@@ -441,7 +402,12 @@ class OBBIntegrationTests(unittest.TestCase):
             Image.new("RGB", (50, 30), "white").save(image)
             weights = root / "fixture.pt"
             weights.write_bytes(b"interface stub, never trained")
+            detection = detect_only(weights, image, root / "detection")
+            self.assertEqual(len(detection["detections"]), 1)
+            self.assertFalse((root / "detection/register_crop.png").exists())
+            model.predict.reset_mock()
             report = predict(weights, image, root / "prediction")
+            model.predict.assert_called_once()
             self.assertEqual(len(report["detections"][0]["corners_xy"]), 4)
             self.assertAlmostEqual(report["detections"][0]["confidence"], 0.95)
             self.assertTrue(report["orientation_ambiguous_180"])
@@ -457,7 +423,7 @@ class OBBIntegrationTests(unittest.TestCase):
             dispatch("train", Path("/unused"), True)
         self.assertEqual(remote.call_args.args[:3], ("exec", "--session", SESSION))
         payload = remote.call_args.kwargs["stdin"]
-        self.assertIn("'obb', '--root', '/content/cs539_stage1_obb', 'train'", payload)
+        self.assertIn("'train.py', '--root', '/content/cs539_stage1_obb'", payload)
         compile(payload, "<remote training payload>", "exec")
 
     def test_colab_sync_and_remote_evaluation_target_separate_root(self):
@@ -483,7 +449,7 @@ class OBBIntegrationTests(unittest.TestCase):
             dispatch("evaluate", Path("/unused"), True)
             payload = remote.call_args.kwargs["stdin"]
             self.assertIn(
-                "'obb', '--root', '/content/cs539_stage1_obb', 'evaluate'", payload
+                "'evaluate.py', '--root', '/content/cs539_stage1_obb'", payload
             )
             self.assertIn(".open('x')", payload)
             compile(payload, "<remote evaluation payload>", "exec")

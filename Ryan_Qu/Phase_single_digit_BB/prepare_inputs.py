@@ -14,10 +14,10 @@ from PIL import Image
 from ultralytics import YOLO
 
 ROOT = Path(__file__).resolve().parents[1]
-PHASE1 = ROOT / "PhaseOne"
+PHASE1 = ROOT / "Phase_detection"
 sys.path.insert(0, str(PHASE1))
-from stage1_python_worker.obb.geometry import aligned_crop  # noqa: E402
-from stage1_python_worker.obb.inference import detections_from_result  # noqa: E402
+from register_rectification.rectify_and_crop import aligned_crop  # noqa: E402
+from register_detection.inference import detections_from_result  # noqa: E402
 
 OUTPUT = Path(__file__).resolve().parent / "outputs/exp0_pretrained_obb"
 SOURCE = PHASE1 / "outputs/orientation_evaluation/dryad_2000_seed42"

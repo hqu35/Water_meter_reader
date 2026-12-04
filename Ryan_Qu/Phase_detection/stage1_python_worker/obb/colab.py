@@ -36,7 +36,7 @@ COMMANDS = (
 
 
 def sync():
-    files = repository.source_files()
+    files = repository.source_files() + [repository.REPO / "evaluate.py", repository.REPO / "inference.py"]
     directories = sorted({str(p.relative_to(repository.REPO).parent) for p in files})
     run_colab(
         "exec",
@@ -175,7 +175,14 @@ def dispatch(phase, root, background=False):
     elif phase == "fetch":
         fetch(root)
     else:
-        arguments = ["-m", "stage1_python_worker", "obb", "--root", REMOTE, phase]
+        if phase in ("train", "evaluate"):
+            arguments = [f"{phase}.py", "--root", REMOTE]
+        elif phase == "gpu":
+            arguments = ["-c", f"from pathlib import Path; from train import verify_gpu; verify_gpu(Path({REMOTE!r}))"]
+        elif phase == "package":
+            arguments = ["-c", f"from pathlib import Path; from stage1_python_worker.obb.colab import package; package(Path({REMOTE!r}))"]
+        else:
+            raise ValueError(f"Unknown Colab phase: {phase}")
         code = f"import subprocess, sys\nfrom pathlib import Path\nargs = [sys.executable, *{arguments!r}]\n"
         if background:
             code += textwrap.dedent(f"""\

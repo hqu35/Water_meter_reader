@@ -19,6 +19,9 @@ def source_files():
         REPO / "environment_setup/requirements-stage1.txt",
         REPO / "environment_setup/requirements-stage1-obb.txt",
         *sorted((REPO / PACKAGE_NAME).rglob("*.py")),
+        *sorted((REPO / "register_detection").rglob("*.py")),
+        *sorted((REPO / "register_rectification").rglob("*.py")),
+        *sorted((REPO / "auxiliary").rglob("*.py")),
         *sorted((REPO / PACKAGE_NAME).rglob("*.html")),
     ]
 
