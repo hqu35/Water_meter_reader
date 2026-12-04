@@ -7,3 +7,6 @@
 /image_crop_processing_records/
 /selected_image_sources_and_original_ids.json
 /reviewed_lora_register_crops/
+
+# Original Dryad archive is kept locally
+/dryad_word_wheel/raw/
