@@ -21,7 +21,7 @@ from stage1_python_worker.obb.geometry import (
 def prepare(root, archive_path=None, selection_path=None, *, replace=False):
     """Convert pairs into a fresh tree before replacing any generated files."""
     archive_path = Path(archive_path or config.source_archive_path(root))
-    selection_path = Path(selection_path or config.source_dir(root) / "selection.json")
+    selection_path = Path(selection_path or config.source_selection_path(root))
     destination = config.dataset_dir(root)
     generated = (
         "images",

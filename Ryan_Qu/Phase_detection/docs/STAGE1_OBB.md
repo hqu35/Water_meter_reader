@@ -73,19 +73,19 @@ YOLO YAML. The input ZIP, selection file, and other files stay in place. Put
 ```bash
 python -m pip install -r environment_setup/requirements-stage1-obb.txt
 RUN=outputs/stage1_obb/reproduction
-SOURCE=dataset/Dryad_archive_original_dataset
+SOURCE=../shared_dataset/dryad_word_wheel/raw
+SELECTION=Dataset_Manifest/stage1_original_selection.json
 
 python -m stage1_python_worker --root "$RUN" prepare \
   --archive "$SOURCE/Word-Wheel_Water_Meter_Dataset.zip" \
-  --selection "$SOURCE/selection.json"
+  --selection "$SELECTION"
 python -m stage1_python_worker --root "$RUN" validate
 # Optional: render annotation and crop previews to a new directory.
 python -m stage1_python_worker --root "$RUN" preview --output outputs/obb_preview
 ```
 
 Adjust `SOURCE` to your local archive location. The prepared data for this
-command goes in `$RUN/dataset/stageOneOBB/`. Without `--root`, the worker still
-expects `dataset/stageOneOBB/`; it does not automatically find the renamed
+command goes in `$RUN/dataset/stageOneOBB/`. Without `--root`, the worker uses the existing
 `dataset/stage_I_Register_OBB/` folder. This guide rebuilds from the frozen
 inventory rather than changing the archived dataset.
 

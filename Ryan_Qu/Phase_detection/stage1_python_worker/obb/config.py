@@ -14,7 +14,7 @@ def default_root():
 
 def dataset_dir(root):
     if Path(root).resolve() == default_root().resolve():
-        return REPO / "dataset/stageOneOBB"
+        return REPO / "dataset/stage_I_Register_OBB"
     return Path(root) / "dataset/stageOneOBB"
 
 
@@ -45,9 +45,15 @@ def write_yaml(root):
 
 def source_dir(root):
     if Path(root).resolve() == default_root().resolve():
-        return REPO / "dataset/wordWheelSource"
+        return REPO.parent / "shared_dataset/dryad_word_wheel/raw"
     return Path(root) / "dataset/wordWheelSource"
 
 
 def source_archive_path(root):
     return source_dir(root) / "Word-Wheel_Water_Meter_Dataset.zip"
+
+
+def source_selection_path(root):
+    if Path(root).resolve() == default_root().resolve():
+        return REPO / "Dataset_Manifest/stage1_original_selection.json"
+    return source_dir(root) / "selection.json"

@@ -17,11 +17,11 @@ describes the separate full-image orientation experiment.
 | Path | Purpose |
 |---|---|
 | `stage1_python_worker/obb/` | OBB geometry, preparation, optional annotation previews, training, evaluation and inference. |
-| `stage1_python_worker/data/` | Dryad source inventory and dataset checks. |
+| `Dataset_Manifest/` | Original Stage I image and mask selection. |
 | `environment_setup/` | Python dependency files for Stage I and historical pilot environments. |
 | `configs/stage1_obb.json` | Frozen Stage I configuration. |
-| `dataset/stageOneOBB/` | Local 2,400 train / 400 validation / 800 test subset, labels and frozen split metadata. |
-| `dataset/wordWheelSource/` | Local Dryad ZIP link and frozen source-identity inventory. |
+| `dataset/stage_I_Register_OBB/` | Local 2,400 train / 400 validation / 800 test subset, labels and frozen split metadata. |
+| `../shared_dataset/dryad_word_wheel/raw/` | Original Dryad ZIP. |
 | `Stage 1 OBB Experiment Results/` | Git-visible training plot and final validation/test metrics. |
 | `outputs/` | Local experiment outputs, checkpoint, human-review data and results. |
 | `tests/` | Geometry, data integrity, workflow and integration tests. |

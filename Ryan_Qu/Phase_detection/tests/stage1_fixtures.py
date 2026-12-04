@@ -50,36 +50,26 @@ def create_source_archive(path: Path) -> dict:
 def create_source_fixture(directory):
     """Build source-only image identities, without invoking a label converter."""
     import random
-    from stage1_python_worker.data.archive import (
-        discover_image_mask_pairs,
-        decode_image_mask,
-    )
 
     archive_path = directory / "source.zip"
     settings = create_source_archive(archive_path)
     pools = {"train": [], "test": []}
-    seen = set()
-    with ZipFile(archive_path) as archive:
-        for official, pairs in discover_image_mask_pairs(archive).items():
-            for image_name, mask_name in pairs:
-                image, mask, hashes = decode_image_mask(archive, image_name, mask_name)
-                if not mask.any() or hashes["pixel_sha256"] in seen:
-                    continue
-                seen.add(hashes["pixel_sha256"])
-                pools[official].append(
-                    {
-                        "id": official + "_" + Path(image_name).stem,
-                        "official_split": official,
-                        "source_image": image_name,
-                        "source_mask": mask_name,
-                        "width": image.width,
-                        "height": image.height,
-                        **{
-                            key: hashes[key]
-                            for key in ["image_sha256", "mask_sha256", "pixel_sha256"]
-                        },
-                    }
-                )
+    for official, count in (("train", 40), ("test", 16)):
+        for index in range(count):
+            if index == 1 or (official == "test" and index == 0):
+                continue
+            name = f"{official}{index}.png"
+            base = f"Word-Wheel_Water_Meter_Dataset/detection/{official}"
+            pools[official].append(
+                {
+                    "id": official + "_" + Path(name).stem,
+                    "official_split": official,
+                    "source_image": f"{base}/{official}_img/{name}",
+                    "source_mask": f"{base}/{official}_seg_label/{name}",
+                    "width": 24,
+                    "height": 20,
+                }
+            )
     rng = random.Random(settings["seed"])
     for pool in pools.values():
         rng.shuffle(pool)

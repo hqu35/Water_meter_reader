@@ -16,8 +16,6 @@ def main(argv=None):
         "--replace", action="store_true", help="Regenerate the derived dataset"
     )
     commands.add_parser("validate")
-    commands.add_parser("download")
-    commands.add_parser("inspect")
     preview = commands.add_parser("preview", help="Render optional annotation sheets")
     preview.add_argument("--output", type=Path, required=True)
     commands.add_parser("train")
@@ -49,14 +47,6 @@ def main(argv=None):
         from train import verify_gpu
 
         verify_gpu(args.root)
-    elif args.command == "download":
-        from ..data.download import download_dataset
-
-        download_dataset(args.root)
-    elif args.command == "inspect":
-        from ..data.archive import inspect_dataset
-
-        inspect_dataset(args.root)
     elif args.command == "prepare":
         from convert_masks_to_yolo_obb import prepare
 
