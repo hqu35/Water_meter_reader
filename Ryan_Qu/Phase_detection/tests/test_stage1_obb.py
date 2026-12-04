@@ -191,6 +191,27 @@ class OBBGeometryTests(unittest.TestCase):
 
 
 class OBBWorkflowTests(unittest.TestCase):
+    def test_gpu_check_rejects_cpu_and_accepts_other_cuda_gpus(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        from train import verify_gpu
+
+        cuda = SimpleNamespace(
+            is_available=Mock(return_value=False),
+            get_device_name=Mock(return_value="NVIDIA L4"),
+        )
+        torch = SimpleNamespace(
+            cuda=cuda, __version__="test", version=SimpleNamespace(cuda="test")
+        )
+        with tempfile.TemporaryDirectory() as directory, patch.dict(
+            "sys.modules", torch=torch
+        ):
+            with self.assertRaisesRegex(RuntimeError, "CUDA GPU required"):
+                verify_gpu(Path(directory))
+            cuda.is_available.return_value = True
+            verify_gpu(Path(directory))
+            self.assertTrue((Path(directory) / "artifacts/gpu.json").is_file())
+
     def test_train_missing_dataset_stops_before_gpu(self):
         with tempfile.TemporaryDirectory() as directory:
             with patch("train.verify_gpu") as gpu:
@@ -242,7 +263,8 @@ class OBBIntegrationTests(unittest.TestCase):
         import contextlib
         import io
         from stage1_fixtures import create_source_fixture
-        from stage1_python_worker.obb.data import prepare, validate_dataset
+        from convert_masks_to_yolo_obb import prepare
+        from stage1_python_worker.obb.data import validate_dataset
         from stage1_python_worker.obb.preview import render_preview
         from stage1_python_worker.utils.io import read_json
 
@@ -274,7 +296,8 @@ class OBBIntegrationTests(unittest.TestCase):
     def test_replace_removes_stale_outputs_and_preserves_sources(self):
         from stage1_fixtures import create_source_fixture
         from stage1_python_worker.obb.cli import main
-        from stage1_python_worker.obb.data import prepare, validate_dataset
+        from convert_masks_to_yolo_obb import prepare
+        from stage1_python_worker.obb.data import validate_dataset
         from stage1_python_worker.utils.io import read_json, write_json
 
         with tempfile.TemporaryDirectory() as directory:
@@ -344,7 +367,7 @@ class OBBIntegrationTests(unittest.TestCase):
         from types import SimpleNamespace
         from unittest.mock import Mock
         from stage1_fixtures import create_source_fixture
-        from stage1_python_worker.obb.data import prepare
+        from convert_masks_to_yolo_obb import prepare
         from stage1_python_worker.obb.evaluation import evaluate
 
         with tempfile.TemporaryDirectory() as directory:

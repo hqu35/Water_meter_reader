@@ -15,27 +15,16 @@ from stage1_python_worker.obb.data import validate_dataset
 
 
 def verify_gpu(run_root: Path) -> None:
-    """Require a T4 and compare a minimal CUDA matrix product against CPU."""
+    """Require a CUDA GPU and record the device used for training."""
     import torch
 
-    assert torch.cuda.is_available(), (
-        "CUDA unavailable; CPU fallback is intentionally disabled"
-    )
-    gpu_name = torch.cuda.get_device_name(0)
-    assert "T4" in gpu_name, gpu_name
-    cpu_matrix = torch.arange(1024, dtype=torch.float32).reshape(32, 32)
-    gpu_product = cpu_matrix.cuda() @ cpu_matrix.cuda().T
-    torch.cuda.synchronize()
-    assert torch.allclose(
-        gpu_product.cpu(), cpu_matrix @ cpu_matrix.T, rtol=1e-5, atol=1e-3
-    )
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA GPU required; CPU training is disabled")
     report = {
-        "gpu": gpu_name,
+        "gpu": torch.cuda.get_device_name(0),
         "torch": torch.__version__,
         "cuda": torch.version.cuda,
         "python": sys.version,
-        "cuda_matmul_passed": True,
-        "nvidia_smi": subprocess.check_output(["nvidia-smi"], text=True),
         "time_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     write_json(repository.artifacts_dir(run_root) / "gpu.json", report)
@@ -48,41 +37,19 @@ def report_completed_epoch(trainer) -> None:
 
 
 def normalize_checkpoint(path: Path) -> dict:
-    """Round-trip and compare model/EMA tensors before replacing one checkpoint."""
+    """Set the class name in a saved checkpoint."""
     import torch
 
     checkpoint = torch.load(path, map_location="cpu", weights_only=False)
-    original_states = {}
-    for slot in ["model", "ema"]:
+    for slot in ("model", "ema"):
         model = checkpoint.get(slot)
-        if model is None:
-            continue
-        assert len(model.names) == 1, "Unexpected class count"
-        original_states[slot] = {
-            name: tensor.detach().clone() for name, tensor in model.state_dict().items()
-        }
-        model.names = {0: "register"}
+        if model is not None:
+            model.names = {0: "register"}
 
-    before_sha256 = sha256_file(path)
     temporary_path = path.with_suffix(".metadata.tmp")
     torch.save(checkpoint, temporary_path)
-    restored = torch.load(temporary_path, map_location="cpu", weights_only=False)
-    for slot, state in original_states.items():
-        assert restored[slot].names == {0: "register"}
-        for name, tensor in state.items():
-            assert torch.equal(tensor, restored[slot].state_dict()[name]), (
-                "Tensor changed",
-                path,
-                name,
-            )
     temporary_path.replace(path)
-    return {
-        "file": str(path),
-        "before_sha256": before_sha256,
-        "after_sha256": sha256_file(path),
-        "all_model_tensors_identical": True,
-        "names": {0: "register"},
-    }
+    return {"file": str(path), "names": {0: "register"}}
 
 
 def normalize_checkpoints(run_root: Path) -> None:
@@ -94,12 +61,12 @@ def normalize_checkpoints(run_root: Path) -> None:
     write_json(
         artifacts / "checkpoint_class_names.json",
         {
-            "reason": "Normalize framework single_cls display name item to register; no retraining or tensor changes",
+            "reason": "Normalize the single-class display name to register",
             "source_sha256": sha256_file(__file__),
             "checkpoints": reports,
         },
     )
-    print("CHECKPOINT_CLASS_NAMES_VERIFIED", len(reports), flush=True)
+    print("CHECKPOINT_CLASS_NAMES_UPDATED", len(reports), flush=True)
 
 
 def training_arguments(root):

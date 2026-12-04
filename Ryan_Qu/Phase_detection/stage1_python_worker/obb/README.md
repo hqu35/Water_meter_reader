@@ -2,7 +2,7 @@
 
 Run `python -m stage1_python_worker --help` from `Ryan_Qu/Phase_detection/`.
 
-- `data.py` converts the frozen Dryad image/mask selection to YOLO OBB labels
+- `../../convert_masks_to_yolo_obb.py` and `data.py` converts the frozen Dryad image/mask selection to YOLO OBB labels
   and checks prepared image/label pairs for the requested splits. Use
   `prepare --replace` to regenerate derived files from the same source selection.
 - `preview.py` renders optional annotation sheets with the `preview` command.

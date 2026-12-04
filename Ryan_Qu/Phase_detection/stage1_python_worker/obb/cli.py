@@ -58,7 +58,7 @@ def main(argv=None):
 
         inspect_dataset(args.root)
     elif args.command == "prepare":
-        from .data import prepare
+        from convert_masks_to_yolo_obb import prepare
 
         prepare(args.root, args.archive, args.selection, replace=args.replace)
     elif args.command == "validate":
