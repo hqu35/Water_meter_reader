@@ -35,3 +35,6 @@ __pycache__/
 
 # IDE and operating system files
 .DS_Store
+
+# Local study notes
+/notes/
