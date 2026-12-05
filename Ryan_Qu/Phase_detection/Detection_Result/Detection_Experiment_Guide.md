@@ -50,7 +50,7 @@ held-out test set did not select the checkpoint.
 Ultralytics computes these AP metrics with probabilistic rotated IoU. The
 saved exact polygon-IoU operating-point report is a separate diagnostic.
 Neither measures orientation accuracy or digit-reading accuracy. See the
-[training and validation curves](../Stage_1_OBB_Experiment_Results/stage1_obb_results.png).
+[training and validation curves](stage1_obb_results.png).
 
 ## Reproducibility and local artifacts
 
@@ -75,8 +75,8 @@ python -m register_detection.train --root "$RUN"
 python -m register_detection.evaluate --root "$RUN" --weights /path/to/best.pt
 ```
 
-Training and evaluation require a CUDA GPU. The previous Colab CLI wrapper is
-retained temporarily; a replacement notebook has not yet been implemented.
+Training and evaluation require a CUDA GPU. The Stage I Colab notebook
+provides the preparation, training and evaluation workflow.
 The exact polygon-IoU diagnostic above describes the historical experiment and
 is not part of the current evaluation script.
 

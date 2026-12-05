@@ -23,4 +23,4 @@ The highest recorded validation mAP@0.50–0.95 was 88.236% at epoch 24 (mAP@0.5
 - final_metrics.json: split sizes, training configuration, selected-checkpoint validation metrics, held-out test metrics and checkpoint checksum.
 - Model weights, per-epoch CSV and full logs remain local under ../outputs/stage1_obb/final_run/artifacts/ and are excluded from Git.
 
-See [the Stage I guide](../docs/STAGE1_OBB.md) for preparation and reproduction.
+See [the Stage I guide](Detection_Experiment_Guide.md) for preparation and reproduction.

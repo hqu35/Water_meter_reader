@@ -1,40 +1,13 @@
-# CS539 — Mechanical Water Meter Reading
+# Stage I: Water Meter Register Detection
 
-The Stage I files are under `Ryan_Qu/Phase_detection/`. Run the commands in
-this documentation from within that directory.
-Existing archived experiment records may contain their original absolute paths.
+Stage I trains and evaluates a YOLO11n-OBB model for locating the register in a water-meter image.
 
-Stage I detects the register with a YOLO11n-OBB model. `register_detection/`
-contains conversion, training, evaluation, and detection. `register_rectification/`
-turns an oriented detection into a horizontal register crop.
-See the [Stage I guide](docs/STAGE1_OBB.md) for results and reproduction.
+## Run the notebook
 
-| Path | Purpose |
-|---|---|
-| `register_detection/` | Dataset conversion, detector training, evaluation and inference. |
-| `register_rectification/` | Horizontal register cropping and the detection-to-crop pipeline. |
-| `auxiliary/` | Shared OBB geometry. |
-| `stage1_python_worker/obb/` | Existing configuration, full-image rotation and legacy Colab transport. |
-| `Dataset_Manifest/` | Original Stage I image and mask selection. |
-| `environment_setup/` | Python dependency files for Stage I and historical pilot environments. |
-| `configs/stage1_obb.json` | Frozen Stage I configuration. |
-| `dataset/stage_I_Register_OBB/` | Local 2,400 train / 400 validation / 800 test subset, labels and frozen split metadata. |
-| `../shared_dataset/dryad_word_wheel/raw/` | Original Dryad ZIP. |
-| `Stage_1_OBB_Experiment_Results/` | Git-visible training plot and final validation/test metrics. |
-| `outputs/` | Local experiment outputs, checkpoint, human-review data and results. |
-| `tests/` | Geometry, data integrity, workflow and integration tests. |
-| `notes/` | Supplementary study notes. |
+Open `stage1_train_and_evaluate_colab.ipynb` in Google Colab or VS Code with a Colab GPU runtime. Set `DATASET_URL` in the first code cell to a public Google Drive sharing link for the original dataset ZIP, then run all cells. The notebook clones the repository when needed, downloads the ZIP, prepares the frozen dataset, trains, and evaluates the resulting best checkpoint.
 
-Raw data, checkpoints and human annotation files are kept locally and excluded
-from Git. The historical OBB inspection sheets are tracked separately. See the [dataset description](dataset/README.md)
-for what must be backed up; a fresh clone alone does not contain the exact data
-or trained weights.
+The original dataset is also available from [Dryad](https://doi.org/10.5061/dryad.7d7wm3860). The ZIP is stored at `Ryan_Qu/shared_dataset/dryad_word_wheel/raw/Word-Wheel_Water_Meter_Dataset.zip`; an existing file is reused.
 
-Stage II and Stage III are planned for digit localization and digit-state
-recognition respectively. No digit-reading accuracy is claimed by Stage I.
+Training parameters and `RUN_NAME` are in the first code cell. Outputs are stored under `outputs/stage1_obb/<RUN_NAME>/`; use a new run name for another experiment. Colab runtime files are temporary, so download the outputs if you want to keep them.
 
-Potential future data sources include [RITIKA Water Meter Digit Detection](https://universe.roboflow.com/ritika-1gfha/water-meter-jbktv-7vz5k-axdg-r8weg)
-for digit localization and [SCUT Water Meter Number Dataset](https://github.com/HCIILAB/Water-Meter-Number-DataSet)
-for digit-state recognition. A proposed 20-class scheme distinguishes ten stable
-and ten transitional wheel states; extracting and aligning individual digit crops
-from sequence labels remains a feasibility question.
+The detection and rectification implementations are in `register_detection/` and `register_rectification/`. Historical results are in [Detection_Result](Detection_Result/README.md).
