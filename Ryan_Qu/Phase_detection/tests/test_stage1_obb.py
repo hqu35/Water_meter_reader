@@ -10,9 +10,9 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
-from stage1_python_worker.obb import config
+from stage1_support.obb import config
 from register_rectification.rectify_and_crop import aligned_crop
-from auxiliary.geometry import (
+from stage1_support.geometry import (
     mask_is_covered,
     ordered_corners,
     rectangle_from_mask,
@@ -244,7 +244,7 @@ class OBBIntegrationTests(unittest.TestCase):
         import io
         from stage1_fixtures import create_source_fixture
         from register_detection.convert_masks_to_yolo_obb import prepare
-        from stage1_python_worker.utils.io import read_json
+        from stage1_support.utils.io import read_json
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -271,7 +271,7 @@ class OBBIntegrationTests(unittest.TestCase):
     def test_replace_removes_stale_outputs_and_preserves_sources(self):
         from stage1_fixtures import create_source_fixture
         from register_detection.convert_masks_to_yolo_obb import prepare
-        from stage1_python_worker.utils.io import read_json, write_json
+        from stage1_support.utils.io import read_json, write_json
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 
 
-from stage1_python_worker.utils.io import read_json, sha256_file, write_json
-from stage1_python_worker.obb import config
+from stage1_support.utils.io import read_json, sha256_file, write_json
+from stage1_support.obb import config
 
 
 def evaluate(root, weights=None):

@@ -3,7 +3,7 @@
 import cv2
 import numpy as np
 
-from auxiliary.geometry import ordered_corners
+from stage1_support.geometry import ordered_corners
 
 
 def aligned_crop(image, corners, margin_fraction=0.03):

@@ -8,8 +8,8 @@ from PIL import Image
 
 from register_detection.inference import predict
 from register_rectification.rectify_and_crop import aligned_crop
-from stage1_python_worker.obb import config
-from stage1_python_worker.utils.io import write_json
+from stage1_support.obb import config
+from stage1_support.utils.io import write_json
 
 
 def run_pipeline(weights, image_path, output, device="cpu", confidence=0.25):

@@ -10,11 +10,11 @@ from zipfile import ZipFile
 import numpy as np
 from PIL import Image
 
-from stage1_python_worker.utils.io import read_json, write_json
-from stage1_python_worker.obb import config
+from stage1_support.utils.io import read_json, write_json
+from stage1_support.obb import config
 SPLITS = ("train", "val", "test")
 
-from auxiliary.geometry import (
+from stage1_support.geometry import (
     ordered_corners, rectangle_from_mask,
 )
 

@@ -5,7 +5,7 @@ import math
 import cv2
 import numpy as np
 
-from auxiliary.geometry import ordered_corners
+from stage1_support.geometry import ordered_corners
 
 
 def transform_points(points, matrix):

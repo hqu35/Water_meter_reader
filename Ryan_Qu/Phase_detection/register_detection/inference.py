@@ -3,9 +3,9 @@
 import numpy as np
 from PIL import Image, ImageDraw
 
-from stage1_python_worker.utils.io import sha256_file, write_json
-from stage1_python_worker.obb import config
-from auxiliary.geometry import ordered_corners
+from stage1_support.utils.io import sha256_file, write_json
+from stage1_support.obb import config
+from stage1_support.geometry import ordered_corners
 
 
 def detections_from_result(result):

@@ -6,8 +6,8 @@ from zipfile import ZipFile
 
 from PIL import Image, ImageDraw
 
-from stage1_python_worker.obb import config
-from stage1_python_worker.utils.io import sha256_file, write_json
+from stage1_support.obb import config
+from stage1_support.utils.io import sha256_file, write_json
 
 
 def create_source_archive(path: Path) -> dict:

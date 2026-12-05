@@ -19,7 +19,6 @@ def source_files():
         *sorted((REPO / PACKAGE_NAME).rglob("*.py")),
         *sorted((REPO / "register_detection").rglob("*.py")),
         *sorted((REPO / "register_rectification").rglob("*.py")),
-        *sorted((REPO / "auxiliary").rglob("*.py")),
         *sorted((REPO / PACKAGE_NAME).rglob("*.html")),
     ]
 
