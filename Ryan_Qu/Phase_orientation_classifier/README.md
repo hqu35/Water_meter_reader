@@ -7,9 +7,9 @@ This phase classifies a geometrically rectified **full water-meter image** as up
 | Path | Purpose |
 | --- | --- |
 | [`vit_orientation/`](vit_orientation/README.md) | Model, preprocessing, dataset preparation, training, evaluation, and review utilities. |
-| [`dataset_2000/`](dataset_2000/README.md) | Historical gallery package of 2,000 register crops, including four rejected examples. Its manifest connects crop IDs, orientation marks, and source evidence. These crops are not the full-frame ViT inputs. |
+| [`Dataset/dataset_2000/`](Dataset/dataset_2000/README.md) | Historical gallery package of 2,000 register crops, including four rejected examples. Its manifest connects crop IDs, orientation marks, and source evidence. These crops are not the full-frame ViT inputs. |
 | [`PROVENANCE_AUDIT.md`](PROVENANCE_AUDIT.md) | Explains how historical Stage I rotations and saved classifier decisions relate crop labels to full-frame inputs. |
-| `outputs/` | Local datasets, review galleries, checkpoints, metrics, and logs. This directory and `dataset_2000/images/` are ignored by Git. |
+| `outputs/` | Local datasets, review galleries, checkpoints, metrics, and logs. This directory and `Dataset/` are ignored by Git. |
 
 ## Completed ViT-Small run
 
@@ -31,7 +31,7 @@ From this directory, with the dependencies in [`vit_orientation/requirements.txt
 
 ```python
 from PIL import Image
-from vit_orientation.model import OrientationPredictor
+from Orientation_Classifier.inference import OrientationPredictor
 
 predictor = OrientationPredictor(
     "outputs/vit_small_orientation_20261112/best.pt", device="cpu"
@@ -41,4 +41,4 @@ with Image.open("rectified_full_meter.png") as image:
     print(angle, confidence)  # 0 = upright; 180 = upside down
 ```
 
-Use `predictor.correct_orientation(image)` to return a copy or a 180° rotation at the original resolution. For a new training run, follow the [training setup](vit_orientation/README.md): prepare a verified, grouped split, launch it with `vit_orientation/launch.sh`, then evaluate the selected checkpoint separately with `python -m vit_orientation.evaluate outputs/<run_name>`.
+Use `predictor.correct_orientation(image)` to return a copy or a 180° rotation at the original resolution. For a new CUDA training run, use [the Colab notebook](orientation_train_and_evaluate_colab.ipynb) with the existing grouped split.
