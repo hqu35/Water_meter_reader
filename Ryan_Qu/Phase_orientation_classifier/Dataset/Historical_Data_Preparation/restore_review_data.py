@@ -12,7 +12,7 @@ import torch
 from PIL import Image
 from ultralytics import YOLO
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 PHASE = ROOT / "Phase_detection"
 # Stage I is a sibling project used by this replay script.
 sys.path.insert(0, str(PHASE))

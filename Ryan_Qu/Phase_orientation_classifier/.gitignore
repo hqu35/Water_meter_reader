@@ -1,4 +1,7 @@
-/Dataset/
+/Dataset/*
+!/Dataset/Historical_Data_Preparation/
 
 /outputs/
 /.venv/
+
+!/Orientation_Weight/best.pt

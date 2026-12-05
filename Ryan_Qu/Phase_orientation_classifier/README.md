@@ -6,7 +6,7 @@ This phase classifies a geometrically rectified **full water-meter image** as up
 
 | Path | Purpose |
 | --- | --- |
-| [`vit_orientation/`](vit_orientation/README.md) | Model, preprocessing, dataset preparation, training, evaluation, and review utilities. |
+| [`Orientation_Classifier/`](Orientation_Classifier/README.md) | Model, preprocessing, training, evaluation, and inference. |
 | [`Dataset/dataset_2000/`](Dataset/dataset_2000/README.md) | Historical gallery package of 2,000 register crops, including four rejected examples. Its manifest connects crop IDs, orientation marks, and source evidence. These crops are not the full-frame ViT inputs. |
 | [`PROVENANCE_AUDIT.md`](PROVENANCE_AUDIT.md) | Explains how historical Stage I rotations and saved classifier decisions relate crop labels to full-frame inputs. |
 | `outputs/` | Local datasets, review galleries, checkpoints, metrics, and logs. This directory and `Dataset/` are ignored by Git. |
@@ -27,7 +27,7 @@ Open the [unseen-ID review gallery](outputs/unseen_orientation_100_20261113/inde
 
 ## Run inference
 
-From this directory, with the dependencies in [`vit_orientation/requirements.txt`](vit_orientation/requirements.txt) installed:
+From this directory, with the dependencies in [`Orientation_Classifier/requirements.txt`](Orientation_Classifier/requirements.txt) installed:
 
 ```python
 from PIL import Image

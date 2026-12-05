@@ -11,7 +11,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-PROJECT = Path(__file__).resolve().parents[1].parent
+PROJECT = Path(__file__).resolve().parents[3]
 # Stage I is a sibling project used by this replay script.
 sys.path.insert(0, str(PROJECT / "Phase_detection"))
 from stage1_support.geometry import rectangle_from_mask
