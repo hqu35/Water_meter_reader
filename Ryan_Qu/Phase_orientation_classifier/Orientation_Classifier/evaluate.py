@@ -17,7 +17,8 @@ import torch
 from PIL import Image, ImageDraw
 from torch.utils.data import DataLoader
 from .data import load_dataset, verify_manifest
-from .model import OrientationPredictor, build
+from .model import build
+from .inference import OrientationPredictor
 
 
 def describe(matrix):
@@ -47,10 +48,10 @@ def main():
         raise FileExistsError(
             "Test metrics already exist; refusing repeated test evaluation"
         )
-    if not torch.backends.mps.is_available():
-        raise RuntimeError("MPS is required")
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA is required")
     torch.set_num_threads(4)
-    checkpoint = torch.load(run / "best.pt", map_location="mps", weights_only=False)
+    checkpoint = torch.load(run / "best.pt", map_location="cuda", weights_only=False)
     manifest = json.loads((run / "split_manifest.json").read_text())
     verify_manifest(manifest)
     with (run / "metrics.csv").open() as f:
@@ -58,7 +59,7 @@ def main():
     best = max(history, key=lambda r: float(r["val_accuracy"]))
     if checkpoint["epoch"] != int(best["epoch"]):
         raise ValueError("Checkpoint differs from the validation-selected epoch")
-    model = build(False).to("mps")
+    model = build(False).to("cuda")
     model.load_state_dict(checkpoint["model"])
     model.eval()
     dataset = load_dataset(manifest, "test", model)
@@ -73,7 +74,7 @@ def main():
     cursor = 0
     with torch.inference_mode():
         for batch, (x, y) in enumerate(loader, 1):
-            probs = model(x.to("mps")).softmax(1).cpu()
+            probs = model(x.to("cuda")).softmax(1).cpu()
             pred = probs.argmax(1)
             for offset, (actual, guess) in enumerate(zip(y.tolist(), pred.tolist())):
                 index = cursor + offset
@@ -95,15 +96,15 @@ def main():
             cursor += len(y)
             if batch == 1 or batch % 20 == 0 or batch == len(loader):
                 print(f"Test batch {batch}/{len(loader)}", flush=True)
-        x = dataset[0][0].unsqueeze(0).to("mps")
+        x = dataset[0][0].unsqueeze(0).to("cuda")
         for _ in range(10):
             model(x)
-        torch.mps.synchronize()
+        torch.cuda.synchronize()
         latencies = []
         for _ in range(100):
             start = time.perf_counter()
             model(x)
-            torch.mps.synchronize()
+            torch.cuda.synchronize()
             latencies.append((time.perf_counter() - start) * 1000)
     summary = describe(matrix)
     summary.update(
@@ -125,14 +126,14 @@ def main():
             for source, m in by_source.items()
         },
         latency={
-            "device": "Apple MPS",
+            "device": "CUDA GPU",
             "batch_size": 1,
             "warmup_iterations": 10,
             "measured_iterations": 100,
             "model_forward_mean_ms": float(np.mean(latencies)),
             "model_forward_median_ms": float(np.median(latencies)),
             "model_forward_p95_ms": float(np.percentile(latencies, 95)),
-            "method": "Wall clock with MPS synchronization after each request; excludes image loading and preprocessing",
+            "method": "Wall clock with CUDA synchronization after each request; excludes image loading and preprocessing",
         },
     )
     with (run / "test_predictions.csv").open("w", newline="") as f:

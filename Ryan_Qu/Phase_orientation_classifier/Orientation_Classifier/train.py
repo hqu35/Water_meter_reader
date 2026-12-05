@@ -1,4 +1,4 @@
-"""Fine-tune on MPS; select by validation accuracy and leave test untouched."""
+"""Fine-tune on CUDA; select by validation accuracy and leave test untouched."""
 
 import argparse
 import csv
@@ -58,8 +58,8 @@ def main():
     p.add_argument("--patience", type=int, default=5)
     p.add_argument("--lr", type=float, default=1e-4)
     a = p.parse_args()
-    if not torch.backends.mps.is_available():
-        raise RuntimeError("Apple MPS unavailable; no CPU fallback permitted")
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA unavailable; a GPU is required")
     manifest = json.loads(Path(a.manifest).read_text())
     verify_manifest(manifest)
     output = Path(a.output)
@@ -68,7 +68,7 @@ def main():
     np.random.seed(a.seed)
     torch.manual_seed(a.seed)
     torch.set_num_threads(4)
-    model = build(True).to("mps")
+    model = build(True).to("cuda")
     loaders = {
         s: DataLoader(
             load_dataset(manifest, s, model, training=s == "train"),
@@ -91,7 +91,7 @@ def main():
     config = vars(a) | {
         "architecture": ARCH,
         "pretrained": True,
-        "device": "mps",
+        "device": "cuda",
         "optimizer": "AdamW",
         "weight_decay": 0.01,
         "betas": [0.9, 0.999],
@@ -146,7 +146,7 @@ def main():
                 model.train(split == "train")
                 loss_sum = correct = count = 0
                 for step, (x, y) in enumerate(loader, 1):
-                    x, y = x.to("mps"), y.to("mps")
+                    x, y = x.to("cuda"), y.to("cuda")
                     with torch.set_grad_enabled(split == "train"):
                         logits = model(x)
                         loss = criterion(logits, y)

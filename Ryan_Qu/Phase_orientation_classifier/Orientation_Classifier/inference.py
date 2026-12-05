@@ -1,37 +1,13 @@
-"""Common model, preprocessing, and inference."""
+"""Run orientation inference and apply a 180-degree correction when needed."""
 
-from PIL import Image, ImageOps
+from PIL import Image
 import torch
-import timm
-from torchvision.transforms import v2
 
-ARCH = "vit_small_patch16_224.augreg_in21k_ft_in1k"
-
-
-def build(pretrained=True):
-    return timm.create_model(ARCH, pretrained=pretrained, num_classes=2)
-
-
-def preprocessing(model):
-    cfg = timm.data.resolve_model_data_config(model)
-    return v2.Compose(
-        [
-            v2.ToImage(),
-            v2.ToDtype(torch.float32, scale=True),
-            v2.Normalize(mean=cfg["mean"], std=cfg["std"]),
-        ]
-    )
-
-
-def letterbox(image):
-    image = ImageOps.exif_transpose(image).convert("RGB")
-    return ImageOps.pad(
-        image, (224, 224), method=Image.Resampling.BICUBIC, color=(0, 0, 0)
-    )
+from .model import build, letterbox, preprocessing
 
 
 class OrientationPredictor:
-    def __init__(self, checkpoint, device="mps"):
+    def __init__(self, checkpoint, device="cuda"):
         self.device = torch.device(device)
         self.model = build(False).to(self.device)
         state = torch.load(checkpoint, map_location=self.device, weights_only=False)
