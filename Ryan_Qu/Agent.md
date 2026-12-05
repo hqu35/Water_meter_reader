@@ -285,6 +285,14 @@ If not, improve the **new work within scope** before finishing. This check does 
 
 **Sections 4–6 apply only when the user explicitly requests cleanup, code simplification, or behavior-preserving refactoring.** Ordinary feature work, experimentation, bug fixes, or formatting alone do not activate them.
 
+## File Moves During Cleanup
+
+When the user requests moving or consolidating a file into a new location, move
+it rather than copying it and leaving a duplicate or legacy wrapper behind.
+Update imports, paths, documentation, and other references to the new location.
+Preserve an old entry point only when the user explicitly requests compatibility
+or an existing dependency requires it; report that dependency.
+
 ## 4. Preserve Scientific Functionality During Cleanup
 
 Do not change the following during code-quality cleanup unless the user explicitly requests it:
