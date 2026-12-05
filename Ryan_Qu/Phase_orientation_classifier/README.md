@@ -1,44 +1,53 @@
 # Water Meter Orientation Classifier
 
-This phase classifies a geometrically rectified **full water-meter image** as upright or upside down. Stage I first locates the register and rotates the full frame so the register is horizontal. ViT-Small then resolves the remaining 0°/180° ambiguity. The model takes the full frame, including the meter housing, before any orientation correction or register crop. This experiment does not change the production pipeline.
+This phase uses a ViT-Small classifier to identify whether a geometrically rectified, full water-meter image is upright or upside down. Stage I first rotates the full image until the register is horizontal; this classifier resolves the remaining 0°/180° orientation ambiguity. The input includes the meter housing and surrounding image, not just the register crop.
 
-## Where to start
+## Project structure
 
 | Path | Purpose |
 | --- | --- |
-| [`Orientation_Classifier/`](Orientation_Classifier/README.md) | Model, preprocessing, training, evaluation, and inference. |
-| [`Dataset/dataset_2000/`](Dataset/dataset_2000/README.md) | Historical gallery package of 2,000 register crops, including four rejected examples. Its manifest connects crop IDs, orientation marks, and source evidence. These crops are not the full-frame ViT inputs. |
-| [`PROVENANCE_AUDIT.md`](PROVENANCE_AUDIT.md) | Explains how historical Stage I rotations and saved classifier decisions relate crop labels to full-frame inputs. |
-| `outputs/` | Local datasets, review galleries, checkpoints, metrics, and logs. This directory and `Dataset/` are ignored by Git. |
+| [Orientation_Classifier/](Orientation_Classifier/README.md) | Model, data loader, training, evaluation, inference, dependencies, and tests. |
+| [orientation_train_and_evaluate_colab.ipynb](orientation_train_and_evaluate_colab.ipynb) | Colab GPU workflow for downloading the dataset, training, and held-out evaluation. |
+| [Orientation_Weight/best.pt](Orientation_Weight/best.pt) | Validation-selected checkpoint from the T4 experiment. |
+| [Classifier_Experiment_Results/](Classifier_Experiment_Results/README.md) | Training curves, experiment metrics, and result details. |
+| `Dataset/Orientation_Classification_3420/` | Local dataset of full-meter images and frozen split manifest; ignored by Git. |
+| `Dataset/dataset_2000/` | Local historical register-crop review dataset; ignored by Git. |
+| [Dataset/Historical_Data_Preparation/](Dataset/Historical_Data_Preparation/README.md) | Historical full-image reconstruction and label recovery scripts. |
+| [PROVENANCE_AUDIT.md](PROVENANCE_AUDIT.md) | Historical image and orientation-label lineage. |
+| `outputs/` | Local experiment artifacts and logs; ignored by Git. |
 
-## Completed ViT-Small run
+## T4 experiment
 
-The validation-selected checkpoint is [`best.pt`](outputs/vit_small_orientation_20261112/best.pt) from epoch **6**. Training ran locally on Apple MPS and stopped after 11 epochs. The frozen, grouped split used 2,394 training, 513 validation, and 513 test image files. Each file contributes its original orientation and a 180° counterpart; the pair stays in the same split.
+The model `vit_small_patch16_224.augreg_in21k_ft_in1k` was fine-tuned on a Colab NVIDIA T4 using AdamW and cross-entropy loss. Training ran for 16 epochs; the checkpoint from epoch 11 was selected by validation accuracy.
 
-- Best validation accuracy: **98.6355%**.
-- Held-out test accuracy: **99.7076%** (1,023 of 1,026 orientation samples, from 513 files and 359 source groups).
-- See [the run report](outputs/vit_small_orientation_20261112/RESULTS.md) for the confusion matrix, training curves, latency measurements, and reproducibility details. The [frozen split manifest](outputs/datasets/vit_small_reviewed_20261112_v2/split_manifest.json) and [training log](outputs/logs/vit_small_orientation_20261112.log) are local artifacts.
+| Metric | Result |
+| --- | ---: |
+| Best validation accuracy | 98.54% |
+| Held-out test accuracy | 99.61% |
+| Correct test orientation samples | 1,022 / 1,026 |
+| Test confusion matrix | `[[509, 4], [0, 513]]` |
 
-These metrics describe this experiment. The combined training dataset uses reviewed Dryad-derived full frames and a Roboflow v3 release that already contained resized images and augmented variants. Model scores are not calibrated probabilities.
+Confusion-matrix rows are actual classes and columns are predictions, in the order upright and upside down. The grouped split contains 2,394 training, 513 validation, and 513 test image files. Each file contributes its original orientation and a 180° counterpart; these paired samples are not independent images. The dataset combines reviewed Dryad-derived images and Roboflow images, some of which were resized or augmented before release. Results describe this dataset and do not establish performance on all meters.
 
-## Separate 100-image review
+See [experiment results](Classifier_Experiment_Results/README.md) for the training curves and detailed metrics.
 
-Open the [unseen-ID review gallery](outputs/unseen_orientation_100_20261113/index.html) to inspect 100 Dryad images sampled after excluding previously traced IDs. The gallery displays the geometrically rectified full frames **before** the classifier's correction. All 100 were processed; the model predicted **73 normal** and **27 upside down**. Those are prediction counts. The [pilot summary](outputs/unseen_orientation_100_20261113/summary.json) does not report human-verified accuracy.
+## Reproduce training and evaluation
+
+Open [the Colab notebook](orientation_train_and_evaluate_colab.ipynb), select a GPU runtime, and run the cells in order. It downloads the prepared dataset, uses its existing grouped split, trains the classifier, and evaluates the validation-selected checkpoint on the held-out test split.
 
 ## Run inference
 
-From this directory, with the dependencies in [`Orientation_Classifier/requirements.txt`](Orientation_Classifier/requirements.txt) installed:
+Install the dependencies in [requirements.txt](Orientation_Classifier/requirements.txt). From this directory:
 
 ```python
 from PIL import Image
 from Orientation_Classifier.inference import OrientationPredictor
 
-predictor = OrientationPredictor(
-    "outputs/vit_small_orientation_20261112/best.pt", device="cpu"
-)
+predictor = OrientationPredictor("Orientation_Weight/best.pt", device="cpu")
 with Image.open("rectified_full_meter.png") as image:
     angle, confidence = predictor.predict_orientation(image)
-    print(angle, confidence)  # 0 = upright; 180 = upside down
+    corrected = predictor.correct_orientation(image)
+    print(angle, confidence)  # 0: upright; 180: upside down
 ```
 
-Use `predictor.correct_orientation(image)` to return a copy or a 180° rotation at the original resolution. For a new CUDA training run, use [the Colab notebook](orientation_train_and_evaluate_colab.ipynb) with the existing grouped split.
+`correct_orientation` returns a copy or a 180° rotation at the original resolution. Confidence is not a calibrated probability of correctness.
