@@ -11,6 +11,7 @@ __pycache__/
 
 # Model checkpoints and large bundles
 *.pt
+!/Detection_Result/Training_Result/best.pt
 *.pth
 *.onnx
 *.zip

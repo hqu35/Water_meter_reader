@@ -1,5 +1,6 @@
 {
   "experiment": "Stage I register localization with YOLO11n-OBB",
+  "run": "notebook_run_new",
   "dataset": "Dryad Word-Wheel Water Meter Dataset; real images",
   "splits": {
     "train": 2400,
@@ -18,27 +19,22 @@
   },
   "checkpoint_selection": "Ultralytics validation OBB fitness; held-out test data not used for selection",
   "selected_checkpoint_validation_metrics": {
-    "fitness": 0.8821305611954425,
-    "metrics/mAP50(B)": 0.995,
-    "metrics/mAP50-95(B)": 0.8821305611954425,
-    "metrics/precision(B)": 0.997311112182004,
-    "metrics/recall(B)": 0.9975
-  },
-  "highest_recorded_validation_map50_95": {
-    "epoch": 24,
-    "map50": 0.995,
-    "map50_95": 0.88236
+    "fitness": 0.8826529256371002,
+    "metrics/mAP50(B)": 0.9949498746867168,
+    "metrics/mAP50-95(B)": 0.8826529256371002,
+    "metrics/precision(B)": 0.9974803206029486,
+    "metrics/recall(B)": 0.9896904065768423
   },
   "held_out_test": {
     "images": 800,
     "metrics": {
-      "fitness": 0.8526781660649071,
-      "metrics/mAP50(B)": 0.9948995896769696,
-      "metrics/mAP50-95(B)": 0.8526781660649071,
-      "metrics/precision(B)": 0.9941938048497626,
-      "metrics/recall(B)": 0.99
+      "fitness": 0.8545572334620564,
+      "metrics/mAP50(B)": 0.9949498117942283,
+      "metrics/mAP50-95(B)": 0.8545572334620564,
+      "metrics/precision(B)": 0.9987450326057835,
+      "metrics/recall(B)": 0.9947920318754103
     },
     "matching": "Ultralytics 8.4.0 OBBValidator batch_probiou (probabilistic rotated IoU)"
   },
-  "checkpoint_sha256": "e7c03f5e8bd7e09b00fdd0d82f4d232f641ea576566f38b672503b5ad503e07e"
+  "checkpoint_sha256": "648dc6b191f3d61e335d111a0424096e72c4094e90a870fbbe297db2243d7819"
 }

@@ -1,26 +1,21 @@
 # Stage I OBB Experiment Results
 
-## Purpose and method
-
-Localize the complete digit register in a mechanical water-meter photo with a single-class YOLO11n-OBB detector. The Dryad Word-Wheel real-image subset had 2,400 training, 400 validation and 800 held-out test images. The official test pool was kept separate. Training ran for 30 epochs on an NVIDIA T4 with image size 640, batch size 32, AdamW, initial learning rate 0.001 and seed 20261022. Validation OBB fitness selected the checkpoint; the test set was not used for selection.
-
-## Results
+This report presents the `notebook_run_new` reproduction of the YOLO11n-OBB register detector. The frozen Dryad selection contains 2,400 training, 400 validation, and 800 held-out test images. Training used 30 epochs on a Tesla T4, image size 640, batch size 32, AdamW, learning rate 0.001, and seed 20261022. The best checkpoint was selected using validation OBB fitness.
 
 | Held-out test metric | Value |
 | --- | ---: |
-| Precision | 99.42% |
-| Recall | 99.00% |
-| mAP@0.50 | 99.49% |
-| mAP@0.50–0.95 | 85.27% |
+| Precision | 99.875% |
+| Recall | 99.479% |
+| mAP@0.50 | 99.495% |
+| mAP@0.50–0.95 | 85.456% |
 
-Ultralytics 8.4.0 calculates these OBB metrics using probabilistic rotated IoU. They measure register localization, not digit-reading accuracy or orientation classification accuracy.
+Ultralytics 8.4.0 evaluates OBB localization using probabilistic rotated IoU. These metrics do not measure orientation classification or digit recognition.
 
-The highest recorded validation mAP@0.50–0.95 was 88.236% at epoch 24 (mAP@0.50: 99.50%). The selected checkpoint's reported validation metrics are stored separately in final_metrics.json. The checkpoint's embedded epoch metadata was stripped, so epoch 24 cannot be independently verified from that checkpoint alone.
+- `Training_Result/stage1_obb_results.png`: training loss and validation curves.
+- `Training_Result/best.pt`: validation-selected model checkpoint for inference.
+- `Evaluation_Result/final_metrics.json`: selected-checkpoint validation and held-out test metrics.
+- `Evaluation_Result/`: confusion matrices and precision, recall, F1, and precision–recall curves from the held-out test set.
+- The new checkpoint, per-epoch CSV and other artifacts are stored locally in `../outputs/stage1_obb/notebook_run_new/artifacts/`, which is ignored by Git.
+- The original experiment and a backup of its previously published plot and metrics remain under `../outputs/stage1_obb/final_run/artifacts/`.
 
-## Files
-
-- stage1_obb_results.png: training loss and validation curves.
-- final_metrics.json: split sizes, training configuration, selected-checkpoint validation metrics, held-out test metrics and checkpoint checksum.
-- Model weights, per-epoch CSV and full logs remain local under ../outputs/stage1_obb/final_run/artifacts/ and are excluded from Git.
-
-See [the Stage I guide](Detection_Experiment_Guide.md) for preparation and reproduction.
+See [the Stage I guide](Detection_Experiment_Guide.md) for data and reproduction details.

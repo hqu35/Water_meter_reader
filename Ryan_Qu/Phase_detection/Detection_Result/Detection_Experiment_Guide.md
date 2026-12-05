@@ -44,18 +44,18 @@ held-out test set did not select the checkpoint.
 
 | Test images | Precision | Recall | OBB mAP@0.50 | OBB mAP@0.50–0.95 |
 | ---: | ---: | ---: | ---: | ---: |
-| 800 | 0.9942 | 0.9900 | 0.9949 | 0.8527 |
+| 800 | 0.9987 | 0.9948 | 0.9949 | 0.8546 |
 
 Ultralytics computes these AP metrics with probabilistic rotated IoU. The
 saved exact polygon-IoU operating-point report is a separate diagnostic.
 Neither measures orientation accuracy or digit-reading accuracy. See the
-[training and validation curves](stage1_obb_results.png).
+[training and validation curves](Training_Result/stage1_obb_results.png).
 
 ## Reproducibility and local artifacts
 
-Run the commands below from `Ryan_Qu/Phase_detection/`. The original detector
+Run the commands below from `Ryan_Qu/Phase_detection/`. The reproduced detector
 checkpoint is located at
-`outputs/stage1_obb/final_run/artifacts/runs/register_yolo11n_obb/weights/best.pt`.
+`outputs/stage1_obb/notebook_run_new/artifacts/runs/register_yolo11n_obb/weights/best.pt`.
 The same run's `artifacts/` directory holds the test metrics, logs, GPU and
 environment details, and frozen dataset inventory. Back up the raw archive,
 source inventory, split manifest, and checkpoint separately: they are not
