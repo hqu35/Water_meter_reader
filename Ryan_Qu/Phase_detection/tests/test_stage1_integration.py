@@ -11,7 +11,7 @@ import cv2
 import numpy as np
 
 from register_rectification.rectify_and_crop import aligned_crop
-from stage1_support.obb.full_image_rectification import (
+from stage1_support.full_image_rectification import (
     rectify_full_image,
     rotate_180,
     transform_points,
