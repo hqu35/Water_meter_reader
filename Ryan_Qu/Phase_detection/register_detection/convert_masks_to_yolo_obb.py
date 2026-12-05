@@ -66,6 +66,8 @@ def prepare(root, archive_path=None, selection_path=None, *, replace=False):
             for kind in ("images", "masks", "labels"):
                 (staged / kind / split).mkdir(parents=True)
         with ZipFile(archive_path) as archive:
+            archive_names = set(archive.namelist())
+            prefix = "Word-Wheel_Water_Meter_Dataset/"
             for row in selection:
                 identity, split = row["id"], row["split"]
                 if (
@@ -93,8 +95,13 @@ def prepare(root, archive_path=None, selection_path=None, *, replace=False):
                         f"Incorrect source split or image/mask pair: {photo}"
                     )
 
-                image_bytes = archive.read(row["source_image"])
-                mask_bytes = archive.read(row["source_mask"])
+                image_name = row["source_image"]
+                mask_name = row["source_mask"]
+                if image_name not in archive_names and image_name.startswith(prefix):
+                    image_name = image_name.removeprefix(prefix)
+                    mask_name = mask_name.removeprefix(prefix)
+                image_bytes = archive.read(image_name)
+                mask_bytes = archive.read(mask_name)
                 with (
                     Image.open(io.BytesIO(image_bytes)) as image,
                     Image.open(io.BytesIO(mask_bytes)) as mask_image,
