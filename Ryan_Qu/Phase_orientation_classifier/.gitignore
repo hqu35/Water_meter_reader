@@ -5,3 +5,5 @@
 /.venv/
 
 !/Orientation_Weight/best.pt
+
+/PROVENANCE_AUDIT.md
