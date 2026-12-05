@@ -1,38 +1,77 @@
 {
   "experiment": "ViT-Small water-meter orientation classification",
   "training": {
-    "architecture": "vit_small_patch16_224.augreg_in21k_ft_in1k",
-    "pretrained": true,
-    "device": "mps",
-    "optimizer": "AdamW",
-    "lr": 0.0001,
-    "weight_decay": 0.01,
-    "batch_size": 16,
+    "manifest": "/content/Water_meter_reader/Ryan_Qu/Phase_orientation_classifier/outputs/orientation_colab_run_split_manifest.json",
+    "output": "/content/Water_meter_reader/Ryan_Qu/Phase_orientation_classifier/outputs/orientation_colab_run",
     "seed": 42,
+    "batch_size": 16,
     "epochs": 25,
     "patience": 5,
+    "lr": 0.0001,
+    "architecture": "vit_small_patch16_224.augreg_in21k_ft_in1k",
+    "pretrained": true,
+    "device": "cuda",
+    "optimizer": "AdamW",
+    "weight_decay": 0.01,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "scheduler": null,
     "loss": "CrossEntropyLoss",
+    "checkpoint_selection": "highest_validation_accuracy_earliest_epoch_on_tie",
+    "dataset_counts": {
+      "train": {
+        "images": 2394,
+        "orientation_samples": 4788
+      },
+      "val": {
+        "images": 513,
+        "orientation_samples": 1026
+      }
+    },
+    "normalization": {
+      "mean": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "std": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
     "resize": "aspect_ratio_preserving_224_padding_black",
-    "checkpoint_selection": "highest_validation_accuracy_earliest_epoch_on_tie"
+    "train_photometric_jitter": {
+      "brightness": 0.15,
+      "contrast": 0.15
+    },
+    "full_finetuning": true,
+    "trainable_parameters": 21666434,
+    "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+    "python_executable": "/usr/bin/python3",
+    "torch": "2.14.1+cu130",
+    "timm": "1.0.31",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "pid": 3077
   },
-  "epochs_completed": 11,
-  "selected_epoch": 6,
-  "validation_accuracy": 0.98635477582846,
-  "split_image_files": {
-    "train": 2394,
-    "validation": 513,
-    "test": 513
+  "training_summary": {
+    "status": "finished",
+    "epochs_completed": 16,
+    "best_epoch": 11,
+    "best_validation_accuracy": 0.9853801169590644,
+    "test_evaluated": false
   },
   "held_out_test": {
-    "accuracy": 0.9970760233918129,
     "orientation_samples": 1026,
-    "unique_test_image_files": 513,
-    "distinct_test_source_groups": 359,
-    "misclassified_samples": 3,
+    "accuracy": 0.9961013645224172,
     "confusion_matrix": [
       [
-        510,
-        3
+        509,
+        4
       ],
       [
         0,
@@ -43,24 +82,31 @@
       "0": {
         "name": "upright",
         "precision": 1.0,
-        "recall": 0.9941520467836257,
+        "recall": 0.9922027290448343,
         "support": 513
       },
       "1": {
         "name": "upside_down",
-        "precision": 0.9941860465116279,
+        "precision": 0.9922630560928434,
         "recall": 1.0,
         "support": 513
       }
     },
+    "checkpoint": "best.pt",
+    "checkpoint_sha256": "cb07731e5c5eacb7a82c9eb8f810542bf8cfd614ffb4562178b124bced46572b",
+    "selected_epoch": 11,
+    "validation_accuracy": 0.9853801169590644,
+    "unique_test_image_files": 513,
+    "distinct_test_source_groups": 359,
+    "misclassified_samples": 4,
     "by_source": {
       "dryad": {
         "orientation_samples": 658,
-        "accuracy": 1.0,
+        "accuracy": 0.993920972644377,
         "confusion_matrix": [
           [
-            329,
-            0
+            325,
+            4
           ],
           [
             0,
@@ -71,12 +117,12 @@
           "0": {
             "name": "upright",
             "precision": 1.0,
-            "recall": 1.0,
+            "recall": 0.9878419452887538,
             "support": 329
           },
           "1": {
             "name": "upside_down",
-            "precision": 1.0,
+            "precision": 0.987987987987988,
             "recall": 1.0,
             "support": 329
           }
@@ -86,11 +132,11 @@
       },
       "roboflow": {
         "orientation_samples": 368,
-        "accuracy": 0.9918478260869565,
+        "accuracy": 1.0,
         "confusion_matrix": [
           [
-            181,
-            3
+            184,
+            0
           ],
           [
             0,
@@ -101,12 +147,12 @@
           "0": {
             "name": "upright",
             "precision": 1.0,
-            "recall": 0.9836956521739131,
+            "recall": 1.0,
             "support": 184
           },
           "1": {
             "name": "upside_down",
-            "precision": 0.983957219251337,
+            "precision": 1.0,
             "recall": 1.0,
             "support": 184
           }
@@ -114,11 +160,19 @@
         "image_files": 184,
         "distinct_source_groups": 30
       }
+    },
+    "latency": {
+      "device": "CUDA GPU",
+      "batch_size": 1,
+      "warmup_iterations": 10,
+      "measured_iterations": 100,
+      "model_forward_mean_ms": 5.794040849987141,
+      "model_forward_median_ms": 5.430220999869562,
+      "model_forward_p95_ms": 7.327065700019375,
+      "method": "Wall clock with CUDA synchronization after each request; excludes image loading and preprocessing",
+      "predict_orientation_mean_ms": 19.479305639988524,
+      "predict_orientation_p95_ms": 23.981417900108678,
+      "predict_orientation_method": "50 in-memory PIL requests after 5 warmups, including preprocessing, transfer, forward and confidence extraction"
     }
-  },
-  "class_labels": {
-    "0": "upright",
-    "1": "upside_down"
-  },
-  "checkpoint_sha256": "f87a5344c128f8bae49ef15f9c2345a86c27ef8ff29b95ecd6705712e7ae7bde"
+  }
 }
