@@ -10,3 +10,6 @@
 
 # Original Dryad archive is kept locally
 /dryad_word_wheel/raw/
+
+# Generated Stage I YOLO-OBB training data
+/dryad_word_wheel/stage1_yolo_obb/
