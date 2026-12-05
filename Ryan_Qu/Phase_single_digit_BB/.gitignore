@@ -7,3 +7,5 @@ __pycache__/
 # Local synthetic inputs and retired annotation tool
 /synth_data_2000_dataset/
 /2000_label_auto_complete_manual_annotation/
+
+!/single_digit_BB_model_weight/best.pt
