@@ -10,8 +10,8 @@ from zipfile import ZipFile
 import numpy as np
 from PIL import Image
 
-from stage1_support.utils.io import read_json, write_json
-from stage1_support.obb import config
+from stage1_support.io import read_json, write_json
+from stage1_support import config
 SPLITS = ("train", "val", "test")
 
 from stage1_support.geometry import (
@@ -19,11 +19,11 @@ from stage1_support.geometry import (
 )
 
 
-def prepare(root, archive_path=None, selection_path=None, *, replace=False):
+def prepare(root, archive_path=None, selection_path=None, *, replace=False, dataset_path=None):
     """Convert pairs into a fresh tree before replacing any generated files."""
     archive_path = Path(archive_path or config.source_archive_path(root))
     selection_path = Path(selection_path or config.source_selection_path(root))
-    destination = config.dataset_dir(root)
+    destination = config.dataset_dir(root, dataset_path)
     generated = (
         "images",
         "masks",
@@ -181,7 +181,7 @@ def prepare(root, archive_path=None, selection_path=None, *, replace=False):
             if name != "data.yaml":
                 output.parent.mkdir(parents=True, exist_ok=True)
                 (staged / name).replace(output)
-        config.write_yaml(root)
+        config.write_yaml(root, dataset_path)
 
     print(f"Prepared {len(records)} image/label pairs in {destination}")
 

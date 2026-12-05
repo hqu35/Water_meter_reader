@@ -10,7 +10,7 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
-from stage1_support.obb import config
+from stage1_support import config
 from register_rectification.rectify_and_crop import aligned_crop
 from stage1_support.geometry import (
     mask_is_covered,
@@ -201,7 +201,7 @@ class OBBWorkflowTests(unittest.TestCase):
 
     def test_training_configuration_is_explicit(self):
         with tempfile.TemporaryDirectory() as directory:
-            arguments = training_arguments(Path(directory))
+            arguments = training_arguments(Path(directory), Path(directory) / "dataset")
             expected = {
                 "task": "obb",
                 "epochs": 30,
@@ -239,12 +239,23 @@ class OBBWorkflowTests(unittest.TestCase):
 
 
 class OBBIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        dataset_patch = patch.object(
+            config, "dataset_dir",
+            side_effect=lambda root, dataset_path=None: (
+                Path(dataset_path) if dataset_path is not None
+                else Path(root) / "dataset/stageOneOBB"
+            ),
+        )
+        dataset_patch.start()
+        self.addCleanup(dataset_patch.stop)
+
     def test_source_conversion(self):
         import contextlib
         import io
         from stage1_fixtures import create_source_fixture
         from register_detection.convert_masks_to_yolo_obb import prepare
-        from stage1_support.utils.io import read_json
+        from stage1_support.io import read_json
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -271,7 +282,7 @@ class OBBIntegrationTests(unittest.TestCase):
     def test_replace_removes_stale_outputs_and_preserves_sources(self):
         from stage1_fixtures import create_source_fixture
         from register_detection.convert_masks_to_yolo_obb import prepare
-        from stage1_support.utils.io import read_json, write_json
+        from stage1_support.io import read_json, write_json
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

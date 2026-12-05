@@ -8,8 +8,8 @@ import time
 from pathlib import Path
 
 from stage1_support import config as repository
-from stage1_support.utils.io import read_json, sha256_file, write_json
-from stage1_support.obb import config
+from stage1_support.io import read_json, sha256_file, write_json
+from stage1_support import config
 
 
 
@@ -68,12 +68,12 @@ def normalize_checkpoints(run_root: Path) -> None:
     print("CHECKPOINT_CLASS_NAMES_UPDATED", len(reports), flush=True)
 
 
-def training_arguments(root):
+def training_arguments(root, dataset_path=None):
     """Keep all numerical training and augmentation settings explicit."""
     settings = config.CONFIG
     return {
         "task": "obb",
-        "data": str(config.write_yaml(root)),
+        "data": str(config.write_yaml(root, dataset_path)),
         **{
             key: settings[key]
             for key in [
@@ -125,7 +125,7 @@ def training_arguments(root):
     }
 
 
-def train(root):
+def train(root, dataset_path=None):
     artifacts = root / "artifacts"
     if (artifacts / "training_config.json").exists():
         raise FileExistsError("Use a fresh run root for another experiment")
@@ -149,7 +149,7 @@ def train(root):
     )
     checksums = repository.source_checksums()
     write_json(artifacts / "source_checksums.json", checksums)
-    result = model.train(**training_arguments(root))
+    result = model.train(**training_arguments(root, dataset_path))
     write_json(
         artifacts / "training_complete.json",
         {

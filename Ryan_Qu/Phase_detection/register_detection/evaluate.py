@@ -4,17 +4,17 @@ import json
 from pathlib import Path
 
 
-from stage1_support.utils.io import read_json, sha256_file, write_json
-from stage1_support.obb import config
+from stage1_support.io import read_json, sha256_file, write_json
+from stage1_support import config
 
 
-def evaluate(root, weights=None):
+def evaluate(root, weights=None, dataset_path=None):
     artifacts = root / "artifacts"
     weights = weights or Path(read_json(artifacts / "training_complete.json")["best"])
     destination = artifacts / "evaluation"
     if destination.exists():
         raise FileExistsError("Evaluation exists; refusing to overwrite results")
-    manifest = read_json(config.metadata_dir(root) / "split_manifest.json")
+    manifest = read_json(config.metadata_dir(root, dataset_path) / "split_manifest.json")
     import ultralytics
     from ultralytics import YOLO
 
@@ -22,7 +22,7 @@ def evaluate(root, weights=None):
     model = YOLO(str(weights), task="obb")
     assert model.task == "obb"
     args = {
-        "data": str(config.write_yaml(root)),
+        "data": str(config.write_yaml(root, dataset_path)),
         "task": "obb",
         "split": "test",
         "device": 0,
@@ -48,7 +48,7 @@ def evaluate(root, weights=None):
             "matching": "Ultralytics 8.4.0 OBBValidator batch_probiou (probabilistic rotated IoU)",
             "checkpoint_sha256": sha256_file(weights),
             "manifest_sha256": sha256_file(
-                config.metadata_dir(root) / "split_manifest.json"
+                config.metadata_dir(root, dataset_path) / "split_manifest.json"
             ),
             "test_images": sum(r["split"] == "test" for r in manifest["records"]),
         },
