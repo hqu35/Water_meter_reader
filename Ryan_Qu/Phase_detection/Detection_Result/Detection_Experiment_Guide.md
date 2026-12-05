@@ -30,9 +30,8 @@ label is one class-0 register followed by four ordered, normalized corners:
 record the identities used in the experiment.
 
 Preparation checks the source splits, image/mask pairing and dimensions,
-and OBB geometry as it converts the data. Historical
-[annotation sheets](../register_BB_annotation_inspection/annotation/README.md)
-remain available for inspection.
+and OBB geometry as it converts the data. Historical annotation sheets may be available locally in
+`register_BB_annotation_inspection/`; this directory is excluded from Git.
 
 ## Training and held-out results
 
