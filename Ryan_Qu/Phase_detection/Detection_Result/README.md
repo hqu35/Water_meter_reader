@@ -12,7 +12,7 @@ This report presents the `notebook_run_new` reproduction of the YOLO11n-OBB regi
 Ultralytics 8.4.0 evaluates OBB localization using probabilistic rotated IoU. These metrics do not measure orientation classification or digit recognition.
 
 - `Training_Result/stage1_obb_results.png`: training loss and validation curves.
-- `Training_Result/best.pt`: validation-selected model checkpoint for inference.
+- `Model_Weight/best.pt`: validation-selected model checkpoint for inference.
 - `Evaluation_Result/final_metrics.json`: selected-checkpoint validation and held-out test metrics.
 - `Evaluation_Result/`: confusion matrices and precision, recall, F1, and precision–recall curves from the held-out test set.
 - The new checkpoint, per-epoch CSV and other artifacts are stored locally in `../outputs/stage1_obb/notebook_run_new/artifacts/`, which is ignored by Git.
