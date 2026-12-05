@@ -4,7 +4,6 @@ import hashlib
 import json
 from pathlib import Path
 from typing import Any, Union
-from zipfile import ZipFile
 
 PathLike = Union[str, Path]
 
@@ -29,11 +28,3 @@ def write_json(path: PathLike, value: Any, *, sort_keys: bool = True) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(value, indent=2, sort_keys=sort_keys) + "\n")
 
-
-def extract_zip_safely(archive: ZipFile, destination: Path) -> None:
-    """Reject paths escaping the destination before extracting any ZIP member."""
-    for name in archive.namelist():
-        assert (destination / name).resolve().is_relative_to(destination.resolve()), (
-            "Unsafe archive member"
-        )
-    archive.extractall(destination)

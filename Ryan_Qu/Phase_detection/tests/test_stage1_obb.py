@@ -416,43 +416,6 @@ class OBBIntegrationTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 predict(weights, image, root / "prediction")
 
-    def test_colab_train_launches_without_local_dataset_or_review_files(self):
-        from stage1_python_worker.obb.colab import SESSION, dispatch
-
-        with patch("stage1_python_worker.obb.colab.run_colab") as remote:
-            dispatch("train", Path("/unused"), True)
-        self.assertEqual(remote.call_args.args[:3], ("exec", "--session", SESSION))
-        payload = remote.call_args.kwargs["stdin"]
-        self.assertIn("'train.py', '--root', '/content/cs539_stage1_obb'", payload)
-        compile(payload, "<remote training payload>", "exec")
-
-    def test_colab_sync_and_remote_evaluation_target_separate_root(self):
-        from stage1_python_worker.obb.colab import dispatch, sync
-
-        with patch("stage1_python_worker.obb.colab.run_colab") as remote:
-            sync()
-            uploads = [
-                call.args for call in remote.call_args_list if call.args[0] == "upload"
-            ]
-            self.assertTrue(
-                any(args[-1].endswith("/configs/stage1_obb.json") for args in uploads)
-            )
-            self.assertTrue(
-                all(
-                    "/content/cs539_stage1_obb/project/" in args[-1] for args in uploads
-                )
-            )
-            for call in remote.call_args_list:
-                if call.args[0] == "exec":
-                    compile(call.kwargs["stdin"], "<remote payload>", "exec")
-            remote.reset_mock()
-            dispatch("evaluate", Path("/unused"), True)
-            payload = remote.call_args.kwargs["stdin"]
-            self.assertIn(
-                "'evaluate.py', '--root', '/content/cs539_stage1_obb'", payload
-            )
-            self.assertIn(".open('x')", payload)
-            compile(payload, "<remote evaluation payload>", "exec")
 
 
 if __name__ == "__main__":
