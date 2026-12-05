@@ -34,7 +34,7 @@ def main():
     args = p.parse_args()
     home = ROOT / "Phase_orientation_classifier"
     audit = home / "outputs/provenance_audit"
-    manifest = json.loads((home / "dataset_2000/manifest.json").read_text())
+    manifest = json.loads((home / "Dataset/dataset_2000/manifest.json").read_text())
     lineage = {
         r["id"]: r for r in json.loads((audit / "crop_lineage.json").read_text())
     }
@@ -149,7 +149,7 @@ def main():
                     rotate_180(pre, q1) if historical_flip else (pre, q1, None)
                 )
                 replay, _ = aligned_crop(final, q2, 0.03)
-                reference = read_rgb(home / "dataset_2000" / row["packaged_image_path"])
+                reference = read_rgb(home / "Dataset/dataset_2000" / row["packaged_image_path"])
                 if reference.shape == replay.shape:
                     err = np.abs(reference.astype(float) - replay.astype(float))
                     validation = {

@@ -43,7 +43,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--annotations', type=Path, default=HERE / 'complete_annotations_for_training.json')
     parser.add_argument('--images', type=Path, default=RYAN / 'shared_dataset')
-    parser.add_argument('--baseline', type=Path, default=RYAN / 'Phase_orientation_classifier/dataset_2000/manifest.json')
+    parser.add_argument('--baseline', type=Path, default=RYAN / 'Phase_orientation_classifier/Dataset/dataset_2000/manifest.json')
     parser.add_argument('--output', type=Path, default=HERE)
     parser.add_argument('--seed', type=int, default=42)
     args = parser.parse_args()

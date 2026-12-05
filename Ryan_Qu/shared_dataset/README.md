@@ -3,7 +3,7 @@
 The two current image categories are clear_1500/ and clear_noise_500/. Open
 index.html to browse the 1,996 images. Filenames are original Dryad IDs.
 
-The baseline is Phase_orientation_classifier/dataset_2000/manifest.json and
+The baseline is Phase_orientation_classifier/Dataset/dataset_2000/manifest.json and
 its images. Each upright image was copied without changing pixels; each image
 marked upside down was rotated exactly 180 degrees with OpenCV. After the
 eight-image human-review correction, 81 were rotated and 1,915 copied unchanged. The four
