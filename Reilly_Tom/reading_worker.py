@@ -220,7 +220,7 @@ def run_tests(loc_weights: Path, rec_weights: Path, device: str) -> None:
     assert invalid_result is None, f"Expected None for blank image, got {invalid_result!r}"
     print("PASS invalid-count test (0 detections -> None)")
 
-        sample_root = REPO_ROOT / "stage_recognition_shared_dataset"
+    sample_root = REPO_ROOT / "stage_recognition_shared_dataset"
     test_json = sample_root / "test.json"
     if test_json.exists():
         import json
