@@ -1,48 +1,66 @@
 # Water Meter Reader
 
-A CS539 computer vision project for reading mechanical water meters from photographs. The project separates the problem into register localization, image rectification and orientation correction, individual digit localization, and digit recognition. Register detection and orientation classification have been trained and evaluated; a complete end-to-end meter reader has not yet been established.
+A CS539 computer vision project that reads mechanical water-meter registers
+from photographs. The pipeline detects and rectifies the register, corrects
+its orientation, locates individual digit windows, and recognizes the reading.
 
-## Project pipeline
+## Pipeline
 
-1. **Locate the register:** A YOLO11n oriented bounding-box (OBB) detector identifies the digit register in a meter photograph.
-2. **Rectify and correct orientation:** OpenCV rotates the image using the register geometry. A trained ViT-Small classifier predicts whether the rectified image is upright or upside down; a 180° correction can then be applied before cropping the register.
-3. **Locate individual digit wheels:** Annotation tools and exploratory experiments support the preparation of individual-digit bounding boxes. This phase is still under development.
-4. **Read the digits:** Recognize the digit on each wheel and assemble the meter reading. This remains future work.
+1. **Register detection:** a YOLO11n-OBB model locates the register in the
+   original meter photograph.
+2. **Rectification and orientation:** register geometry produces a rectified
+   register crop and a rectified full-meter image. A ViT-Small classifier
+   predicts the full image's orientation; its result corrects the crop by 0°
+   or 180°.
+3. **Digit localization:** YOLO-Pose predicts a quadrilateral for each digit
+   window. An optional geometry filter removes inconsistent detections before
+   the windows are sorted and rectified.
+4. **Digit recognition:** a ResNet-18 and Transformer model reads the ordered
+   digit crops and returns a string, preserving leading zeros.
 
-The detector and orientation classifier have been exercised together in a pilot. Component metrics below should not be interpreted as end-to-end reading accuracy.
+## Integration workers
 
-## Results so far
-
-| Component | Experiment | Reported result |
+| Component | Location | Responsibility |
 | --- | --- | --- |
-| Register detection | YOLO11n-OBB trained on 2,400 images, with 400 validation and 800 held-out test images | Test precision **99.42%**, recall **99.00%**, mAP@0.50 **99.49%**, and mAP@0.50–0.95 **85.27%** |
-| Orientation classification | ViT-Small trained on rectified full-meter images; best checkpoint selected on validation | Validation accuracy **98.64%** and held-out test accuracy **99.71%** (1,023 / 1,026 orientation samples) |
-| Single-digit localization | Third-party zero-shot detector pilot and manual annotation workflow | Exploratory work; digit-localization accuracy has not been established |
+| Register worker | [Manus_Kumer/register_worker.py](Manus_Kumer/register_worker.py) | Combines register detection, rectification, and orientation correction. |
+| Reading worker | [Reilly_Tom/](Reilly_Tom/) | Assigned digit-localization and recognition integration. The `ReadingWorker` implementation is not yet present in this checkout. |
+| End-to-end orchestration | [Jiwoo_Hong/end_to_end/](Jiwoo_Hong/end_to_end/) | Pipeline, evaluation code, and notebook that connect the two workers. The real pipeline requires an available `ReadingWorker`. |
 
-The orientation test includes paired orientations and data with prior resizing and augmentation; its result describes that specific test set. See the experiment reports for the splits, evaluation methods, and limitations.
+The integration code is a framework for the complete pipeline; it should not
+be presented as a finished end-to-end evaluation until both workers and the
+chosen evaluation data are available. Component test metrics measure their
+own tasks and are not equivalent to end-to-end reading accuracy.
 
-- [Register detection results and training curves](Ryan_Qu/Phase_detection/Stage_1_OBB_Experiment_Results/README.md)
-- [Orientation classifier results and training curves](Ryan_Qu/Phase_orientation_classifier/Classifier_Experiment_Results/README.md)
+## Models and experiments
 
-## Repository guide
+| Phase | Implementation and reproduction | Results | Inference weight |
+| --- | --- | --- | --- |
+| Register detection | [Phase detection](Ryan_Qu/Phase_detection/README.md); [training and evaluation notebook](Ryan_Qu/Phase_detection/stage1_train_and_evaluate_colab.ipynb) | [Detection results](Ryan_Qu/Phase_detection/Detection_Result/README.md) | [best.pt](Ryan_Qu/Phase_detection/Detection_Model_Weight/best.pt) |
+| Orientation classification | [Phase orientation classifier](Ryan_Qu/Phase_orientation_classifier/README.md); [Colab notebook](Ryan_Qu/Phase_orientation_classifier/orientation_train_and_evaluate_colab.ipynb) | [Classifier results](Ryan_Qu/Phase_orientation_classifier/Classifier_Experiment_Results/README.md) | [best.pt](Ryan_Qu/Phase_orientation_classifier/Orientation_Weight/best.pt) |
+| Digit localization | [Phase single-digit BB](Ryan_Qu/Phase_single_digit_BB/README.md); [reproduction pipeline](Ryan_Qu/Phase_single_digit_BB/single_digit_BB_reproduce/reproduction_pipeline/README.md) | [E0–E4 ablation results](Ryan_Qu/Phase_single_digit_BB/Single_Digit_Bounding_Box_Result/README.md) | [E3 best.pt](Ryan_Qu/Phase_single_digit_BB/single_digit_BB_model_weight/best.pt) |
+| Digit recognition | [Stage III](Jiwoo_Hong/stage3/README.md); [recognition inference](Jiwoo_Hong/stage3/integration/README.md) | See the Stage III documentation and its run artifacts. | [best_model.pt](Jiwoo_Hong/stage3/integration/best_model.pt) |
 
-| Directory or file | Purpose |
-| --- | --- |
-| [Ryan_Qu/Phase_detection/](Ryan_Qu/Phase_detection/) | Register detection data preparation, training, evaluation, documentation, and results. |
-| [Ryan_Qu/Phase_orientation_classifier/](Ryan_Qu/Phase_orientation_classifier/) | Orientation classification, training documentation, evaluation, and orientation dataset records. |
-| [Ryan_Qu/Phase_single_digit_BB/](Ryan_Qu/Phase_single_digit_BB/) | Individual-digit localization experiments, annotation tools, and synthetic-reference selection. |
-| [Ryan_Qu/Phase_reading_from_single_BB/](Ryan_Qu/Phase_reading_from_single_BB/) | Space for the subsequent digit-reading phase. |
-| [Ryan_Qu/shared_dataset/](Ryan_Qu/shared_dataset/) | Shared input datasets and source records, including orientation-corrected register crops. |
-| [Ryan_Qu/LoRA_training/](Ryan_Qu/LoRA_training/) | Local register crops prepared for LoRA-related work. |
-| [Jiwoo_Hong/](Jiwoo_Hong/), [Manus_Kumer/](Manus_Kumer/), [Reilly_Tom/](Reilly_Tom/) | Teammate directories. |
-| [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) | Earlier project overview; some paths and dataset counts may reflect an older layout. |
+Ryan's `*_reproduce` directories contain model preparation and reproduction
+code. The `*_Result` and `*_Results` directories contain experiment reports,
+metrics, and plots. The four inference weights linked above are tracked in
+Git; other experiment checkpoints and full training outputs may be ignored
+and available only locally. Phase II E0 was retrained in Colab; E1–E4 ran on
+CHTC. Consult the linked reports for configurations and limitations.
 
-## Getting started
+The Phase II [geometry filter](Ryan_Qu/Phase_single_digit_BB/GEOMETRY_FILTER.md)
+is included in its reproduction inference script. Its 0.70 confidence and
+65%-of-median-width settings were explored on evaluation examples and need
+independent validation; other integration workers must explicitly call it.
 
-Start with the [Stage I detection guide](Ryan_Qu/Phase_detection/docs/STAGE1_OBB.md), the [orientation classifier README](Ryan_Qu/Phase_orientation_classifier/README.md), and the [single-digit experiment README](Ryan_Qu/Phase_single_digit_BB/README.md). These documents explain the relevant workflows and their requirements. The [shared dataset README](Ryan_Qu/shared_dataset/README.md) describes the current crop categories and source IDs.
+## Data and setup
 
-Large datasets, model checkpoints, and some generated experiment outputs are kept outside Git or ignored. A fresh clone therefore may not contain all inputs or weights needed to reproduce a run. The experiment result folders retain concise metrics and plots; consult the component documentation for the original artifact locations.
+Training datasets and generated outputs are generally not included in Git.
+The phase-specific READMEs describe dataset downloads and runtime setup:
+Phase I and orientation provide Colab notebooks, Phase II documents its CHTC
+workflow and E0 Colab retraining, and Stage III provides a Colab notebook.
+The local `Ryan_Qu/shared_dataset/` directory is ignored by Git.
 
-## Next steps
-
-Complete and review the individual-digit annotations, evaluate a digit localizer, and develop digit recognition, including handling rolling-wheel transitions. Evaluate the combined system on held-out meter photographs once the remaining components are ready.
+The original water-meter data is available from
+[Dryad](https://doi.org/10.5061/dryad.7d7wm3860). Check each experiment's
+report for dataset selection and test-set limitations before comparing or
+reporting results.
