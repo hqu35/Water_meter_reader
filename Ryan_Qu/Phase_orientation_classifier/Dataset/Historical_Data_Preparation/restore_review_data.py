@@ -18,7 +18,7 @@ PHASE = ROOT / "Phase_detection"
 sys.path.insert(0, str(PHASE))
 from register_rectification.rectify_and_crop import aligned_crop
 from stage1_support.geometry import rectangle_from_mask  # noqa: E402
-from register_detection.inference import detections_from_result  # noqa: E402
+from register_detection_reproduce.inference import detections_from_result  # noqa: E402
 from stage1_support.full_image_rectification import rectify_full_image, rotate_180  # noqa: E402
 
 

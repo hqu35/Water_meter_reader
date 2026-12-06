@@ -10,4 +10,4 @@ The original dataset is also available from [Dryad](https://doi.org/10.5061/drya
 
 Training parameters and `RUN_NAME` are in the first code cell. Outputs are stored under `outputs/stage1_obb/<RUN_NAME>/`; use a new run name for another experiment. Colab runtime files are temporary, so download the outputs if you want to keep them.
 
-The detection and rectification implementations are in `register_detection/` and `register_rectification/`. Historical results are in [Detection_Result](Detection_Result/README.md).
+The detection and rectification implementations are in `register_detection_reproduce/` and `register_rectification/`. Historical results are in [Detection_Result](Detection_Result/README.md).

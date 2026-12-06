@@ -67,11 +67,11 @@ frozen selection. Use `--replace` only when regenerating a prepared dataset.
 ```bash
 python -m pip install -r environment_setup/requirements-stage1-obb.txt
 RUN=outputs/stage1_obb/reproduction
-python -m register_detection.convert_masks_to_yolo_obb --root "$RUN" \
+python -m register_detection_reproduce.convert_masks_to_yolo_obb --root "$RUN" \
   --archive ../shared_dataset/dryad_word_wheel/raw/Word-Wheel_Water_Meter_Dataset.zip \
   --selection Dataset_Manifest/stage1_original_selection.json
-python -m register_detection.train --root "$RUN"
-python -m register_detection.evaluate --root "$RUN" --weights /path/to/best.pt
+python -m register_detection_reproduce.train --root "$RUN"
+python -m register_detection_reproduce.evaluate --root "$RUN" --weights /path/to/best.pt
 ```
 
 Training and evaluation require a CUDA GPU. The Stage I Colab notebook
@@ -82,7 +82,7 @@ is not part of the current evaluation script.
 **Detector-only inference:**
 
 ```bash
-python -m register_detection.inference --weights /path/to/best.pt --image /path/to/meter.jpg \
+python -m register_detection_reproduce.inference --weights /path/to/best.pt --image /path/to/meter.jpg \
   --output outputs/stage1_obb/example
 ```
 

@@ -8,4 +8,4 @@
 - `requirements.txt`: Python dependencies used by the Colab notebook.
 - `test_data.py`: tests for group-level splitting and label checks.
 
-Run modules from `Phase_orientation_classifier`, for example `python -m Orientation_Classifier.train MANIFEST OUTPUT` and `python -m Orientation_Classifier.evaluate OUTPUT`. Training and evaluation require CUDA. The Colab notebook is in the parent directory. The existing split manifest must reference accessible full-meter image paths; historical local paths are not automatically portable to Colab.
+Run modules from `Phase_orientation_classifier`, for example `python -m orientation_classifier_reproduce.train MANIFEST OUTPUT` and `python -m orientation_classifier_reproduce.evaluate OUTPUT`. Training and evaluation require CUDA. The Colab notebook is in the parent directory. The existing split manifest must reference accessible full-meter image paths; historical local paths are not automatically portable to Colab.

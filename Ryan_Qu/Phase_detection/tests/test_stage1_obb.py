@@ -18,8 +18,8 @@ from stage1_support.geometry import (
     rectangle_from_mask,
     rotated_iou,
 )
-from register_detection.train import train, training_arguments
-from register_detection.convert_masks_to_yolo_obb import normalized_corners, required_padding
+from register_detection_reproduce.train import train, training_arguments
+from register_detection_reproduce.convert_masks_to_yolo_obb import normalized_corners, required_padding
 
 
 class OBBGeometryTests(unittest.TestCase):
@@ -181,7 +181,7 @@ class OBBWorkflowTests(unittest.TestCase):
     def test_gpu_check_rejects_cpu_and_accepts_other_cuda_gpus(self):
         from types import SimpleNamespace
         from unittest.mock import Mock
-        from register_detection.train import verify_gpu
+        from register_detection_reproduce.train import verify_gpu
 
         cuda = SimpleNamespace(
             is_available=Mock(return_value=False),
@@ -254,7 +254,7 @@ class OBBIntegrationTests(unittest.TestCase):
         import contextlib
         import io
         from stage1_fixtures import create_source_fixture
-        from register_detection.convert_masks_to_yolo_obb import prepare
+        from register_detection_reproduce.convert_masks_to_yolo_obb import prepare
         from stage1_support.io import read_json
 
         with tempfile.TemporaryDirectory() as directory:
@@ -281,7 +281,7 @@ class OBBIntegrationTests(unittest.TestCase):
 
     def test_replace_removes_stale_outputs_and_preserves_sources(self):
         from stage1_fixtures import create_source_fixture
-        from register_detection.convert_masks_to_yolo_obb import prepare
+        from register_detection_reproduce.convert_masks_to_yolo_obb import prepare
         from stage1_support.io import read_json, write_json
 
         with tempfile.TemporaryDirectory() as directory:
@@ -337,8 +337,8 @@ class OBBIntegrationTests(unittest.TestCase):
         from types import SimpleNamespace
         from unittest.mock import Mock
         from stage1_fixtures import create_source_fixture
-        from register_detection.convert_masks_to_yolo_obb import prepare
-        from register_detection.evaluate import evaluate
+        from register_detection_reproduce.convert_masks_to_yolo_obb import prepare
+        from register_detection_reproduce.evaluate import evaluate
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -362,10 +362,10 @@ class OBBIntegrationTests(unittest.TestCase):
             with (
                 patch.dict(config.CONFIG, settings),
                 patch.dict("sys.modules", ultralytics=fake),
-                patch("register_detection.train.verify_gpu"),
-                patch("register_detection.train.normalize_checkpoints"),
+                patch("register_detection_reproduce.train.verify_gpu"),
+                patch("register_detection_reproduce.train.normalize_checkpoints"),
                 patch(
-                    "register_detection.train.subprocess.check_output",
+                    "register_detection_reproduce.train.subprocess.check_output",
                     return_value="",
                 ),
                 patch.dict("os.environ"),
@@ -382,7 +382,7 @@ class OBBIntegrationTests(unittest.TestCase):
         import sys
         from types import SimpleNamespace
         from register_rectification.run_pipeline import run_pipeline as predict
-        from register_detection.inference import predict as detect_only
+        from register_detection_reproduce.inference import predict as detect_only
         from unittest.mock import Mock
 
         class Tensor:

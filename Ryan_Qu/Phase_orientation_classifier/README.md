@@ -6,7 +6,7 @@ This phase uses a ViT-Small classifier to identify whether a geometrically recti
 
 | Path | Purpose |
 | --- | --- |
-| [Orientation_Classifier/](Orientation_Classifier/README.md) | Model, data loader, training, evaluation, inference, dependencies, and tests. |
+| [orientation_classifier_reproduce/](orientation_classifier_reproduce/README.md) | Model, data loader, training, evaluation, inference, dependencies, and tests. |
 | [orientation_train_and_evaluate_colab.ipynb](orientation_train_and_evaluate_colab.ipynb) | Colab GPU workflow for downloading the dataset, training, and held-out evaluation. |
 | [Orientation_Weight/best.pt](Orientation_Weight/best.pt) | Validation-selected checkpoint from the T4 experiment. |
 | [Classifier_Experiment_Results/](Classifier_Experiment_Results/README.md) | Training curves, experiment metrics, and result details. |
@@ -37,11 +37,11 @@ Open [the Colab notebook](orientation_train_and_evaluate_colab.ipynb), select a 
 
 ## Run inference
 
-Install the dependencies in [requirements.txt](Orientation_Classifier/requirements.txt). From this directory:
+Install the dependencies in [requirements.txt](orientation_classifier_reproduce/requirements.txt). From this directory:
 
 ```python
 from PIL import Image
-from Orientation_Classifier.inference import OrientationPredictor
+from orientation_classifier_reproduce.inference import OrientationPredictor
 
 predictor = OrientationPredictor("Orientation_Weight/best.pt", device="cpu")
 with Image.open("rectified_full_meter.png") as image:

@@ -4,7 +4,7 @@ import csv
 import tempfile
 import unittest
 from pathlib import Path
-from Orientation_Classifier.data import prepare
+from orientation_classifier_reproduce.data import prepare
 
 
 class SplitTests(unittest.TestCase):

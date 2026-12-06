@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from register_detection.inference import predict
+from register_detection_reproduce.inference import predict
 from register_rectification.rectify_and_crop import aligned_crop
 from stage1_support import config
 from stage1_support.io import write_json
