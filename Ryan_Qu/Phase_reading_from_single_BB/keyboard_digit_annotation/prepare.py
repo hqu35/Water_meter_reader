@@ -12,7 +12,7 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 RYAN = HERE.parents[1]
-SOURCE = RYAN / 'Phase_single_digit_BB/YOLO_Pose_detection_training_set_manual_label'
+SOURCE = RYAN / 'Phase_single_digit_BB/Training_dataset/YOLO_Pose_detection_training_set_manual_label'
 
 
 def data_url(image):
