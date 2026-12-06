@@ -13,3 +13,5 @@
 *.pth
 *.ckpt
 /stage_recognition_shared_dataset.zip
+
+/stage_recognition_export_report.json
