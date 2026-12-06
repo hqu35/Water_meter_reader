@@ -7,3 +7,7 @@
 !/Orientation_Weight/best.pt
 
 /PROVENANCE_AUDIT.md
+
+# Python bytecode caches
+__pycache__/
+*.py[cod]
