@@ -4,9 +4,7 @@
 /stage1_python_worker/
 
 # Stage III dataset
-/stage_recognition_shared_dataset/train/
-/stage_recognition_shared_dataset/val/
-/stage_recognition_shared_dataset/test/
+/stage_recognition_shared_dataset/
 
 # Model checkpoints
 *.pt
