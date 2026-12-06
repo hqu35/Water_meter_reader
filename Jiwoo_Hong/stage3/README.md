@@ -6,7 +6,7 @@ Use the original `stage_recognition_shared_dataset.zip`. The training script che
 
 ## Train in Colab
 
-Open [water_meter_stage3_colab.ipynb](water_meter_stage3_colab.ipynb) in Google Colab and select a GPU runtime. Put the original dataset ZIP in Google Drive and set `DATASET_ZIP` in the notebook. The notebook checks out the GitHub source, installs pinned CUDA dependencies in a virtual environment, and saves each run to a new Drive folder.
+Open [water_meter_stage3_colab.ipynb](water_meter_stage3_colab.ipynb) in Google Colab and select a GPU runtime. The notebook downloads the public dataset ZIP automatically, checks out the GitHub source, and installs pinned CUDA dependencies in a virtual environment. Training extracts the ZIP automatically. Runs are saved under `/content/stage3_runs/`; download the output before the Colab runtime disconnects.
 
 ## Train locally
 
