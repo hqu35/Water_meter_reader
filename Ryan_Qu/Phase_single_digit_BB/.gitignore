@@ -9,3 +9,21 @@ __pycache__/
 /2000_label_auto_complete_manual_annotation/
 
 !/single_digit_BB_model_weight/best.pt
+
+# Local Graphics training dataset
+/graphics_300/
+
+# Local Graphics training dataset
+/Training_dataset/graphics_pose_dataset/
+
+# Local Diffusion Pose training dataset
+/Training_dataset/diffusion_pose_dataset/
+
+# Local manually annotated training dataset
+/Training_dataset/YOLO_Pose_detection_training_set_manual_label/
+
+# Local dataset archives
+/Training_dataset/*.zip
+
+# Pretrained initialization for reproducibility
+!/single_digit_BB_reproduce/reproduction_pipeline/weights/yolo26n-pose.pt
