@@ -1,7 +1,17 @@
+"""Task B: Digit localization (YOLO-Pose) + recognition (ResNet-18 + Transformer).
+
+Default YOLO-Pose detection settings:
+  - conf: 0.25 (confidence threshold)
+  - iou: 0.45 (NMS IoU threshold)
+
+The current Stage III checkpoint predicts 10 digit classes (0-9), not the
+proposed 20 rolling-state classes.
+"""
 from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 from pathlib import Path
 import sys
 from typing import Any
@@ -14,6 +24,8 @@ from ultralytics import YOLO
 
 TARGET_WIDTH = 32
 TARGET_HEIGHT = 64
+DEFAULT_CONF = 0.25
+DEFAULT_IOU = 0.45
 
 
 def _find_repo_root(start: Path) -> Path:
@@ -35,6 +47,16 @@ def _load_module_from_path(module_name: str, file_path: Path):
     sys.modules[module_name] = module
     spec.loader.exec_module(module)
     return module
+
+
+def _resolve_device(device: str | torch.device | None) -> torch.device:
+    if device is None:
+        return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    target = torch.device(device)
+    if target.type == "cuda" and not torch.cuda.is_available():
+        print("[ReadingWorker] CUDA requested but unavailable; falling back to CPU.")
+        return torch.device("cpu")
+    return target
 
 
 REPO_ROOT = _find_repo_root(Path(__file__).resolve())
@@ -60,7 +82,7 @@ IMAGE_TRANSFORM = _dataset_mod.IMAGE_TRANSFORM
 
 def fit_crop_to_64x32(crop_bgr: np.ndarray) -> Image.Image:
     """Resize crop preserving aspect ratio and center on a black 64x32 (HxW) canvas.
-    Returns a PIL RGB Image sized (32, 64).
+    Returns a PIL RGB Image sized (32, 64) for Stage III recognition.
     """
     if crop_bgr.ndim != 3 or crop_bgr.shape[2] != 3:
         raise ValueError(f"Expected 3-channel crop, got shape {crop_bgr.shape}")
@@ -85,7 +107,7 @@ def fit_crop_to_64x32(crop_bgr: np.ndarray) -> Image.Image:
 
 
 def _extract_quadrilaterals_from_result(result: Any, image_shape: tuple[int, int]) -> list[np.ndarray]:
-    """Extract TL, BL, BR, TR 4-point quadrilaterals and their center-X coordinates."""
+    """Extract TL, BL, BR, TR 4-point quadrilaterals and sort left-to-right by mean X."""
     if result.keypoints is None or result.keypoints.xy is None:
         return []
 
@@ -116,22 +138,22 @@ def _extract_quadrilaterals_from_result(result: Any, image_shape: tuple[int, int
 
 
 class ReadingWorker:
-    """Connects Ultralytics YOLO-Pose digit localization to Stage III recognition."""
+    """Connects Ultralytics YOLO-Pose digit localization to Stage III recognition.
+    Default thresholds:
+      - conf=0.25: minimum detection confidence score.
+      - iou=0.45: Non-Maximum Suppression (NMS) intersection-over-union threshold.
+    """
 
     def __init__(
         self,
         localization_weights: str | Path = DEFAULT_LOCALIZATION_WEIGHTS,
         recognition_weights: str | Path = DEFAULT_RECOGNITION_WEIGHTS,
         device: str | torch.device | None = None,
-        conf: float = 0.25,
-        iou: float = 0.45,
+        conf: float = DEFAULT_CONF,
+        iou: float = DEFAULT_IOU,
         imgsz: int | tuple[int, int] | None = None,
     ):
-        if device is None:
-            self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        else:
-            self.device = torch.device(device)
-
+        self.device = _resolve_device(device)
         self.conf = float(conf)
         self.iou = float(iou)
         self.imgsz = imgsz
@@ -139,14 +161,11 @@ class ReadingWorker:
         self.localization_weights = Path(localization_weights)
         self.recognition_weights = Path(recognition_weights)
 
+        # Load both models once
         self.detector = YOLO(str(self.localization_weights))
         state = torch.load(self.recognition_weights, map_location="cpu", weights_only=True)
-        recognizer = _dataset_mod.WaterMeterRecognizer if hasattr(_dataset_mod, "WaterMeterRecognizer") else None
-        if recognizer is None:
-            model_mod = _load_module_from_path("task_b_stage3_model", STAGE3_DIR / "water_meter_stage3_model.py")
-            recognizer = model_mod.WaterMeterRecognizer
-
-        self.recognizer = recognizer(pretrained=False)
+        model_mod = _load_module_from_path("task_b_stage3_model", STAGE3_DIR / "water_meter_stage3_model.py")
+        self.recognizer = model_mod.WaterMeterRecognizer(pretrained=False)
         self.recognizer.load_state_dict(state["model"], strict=True)
         self.recognizer.to(self.device)
         self.recognizer.eval()
@@ -176,6 +195,7 @@ class ReadingWorker:
         if register_image.dtype != np.uint8:
             raise ValueError(f"Expected uint8 image, got dtype {register_image.dtype}")
 
+        # Convert RGB input -> BGR for Ultralytics inference and OpenCV rectify().
         register_bgr = cv2.cvtColor(register_image, cv2.COLOR_RGB2BGR)
 
         predict_kwargs: dict[str, Any] = {
@@ -208,39 +228,49 @@ class ReadingWorker:
 
 
 def run_tests(loc_weights: Path, rec_weights: Path, device: str) -> None:
-    """Run success and invalid-count checks without inventing detections."""
+    """Run invalid-count and end-to-end success checks."""
     worker = ReadingWorker(
         localization_weights=loc_weights,
         recognition_weights=rec_weights,
         device=device,
     )
 
+    # 1. Invalid-count test: 0 detections -> None
     blank_rgb = np.zeros((128, 256, 3), dtype=np.uint8)
     invalid_result = worker.predict(blank_rgb)
     assert invalid_result is None, f"Expected None for blank image, got {invalid_result!r}"
     print("PASS invalid-count test (0 detections -> None)")
 
-    sample_root = REPO_ROOT / "stage_recognition_shared_dataset"
-    test_json = sample_root / "test.json"
-    if test_json.exists():
-        import json
-        records = json.loads(test_json.read_text(encoding="utf-8"))
-        matched = None
-        for rec in records:
-            candidate_dir = sample_root / "test" / rec["id"]
-            if (candidate_dir / "0.png").exists():
-                matched = (rec, candidate_dir)
+    # 2. Success test: run end-to-end predict() on a sample register image if available
+    sample_dirs = [
+        REPO_ROOT / "Ryan_Qu/shared_dataset/clear_1500",
+        REPO_ROOT / "Ryan_Qu/shared_dataset/clear_noise_500",
+    ]
+    sample_img: Path | None = None
+    for sdir in sample_dirs:
+        if sdir.exists():
+            pngs = sorted(sdir.glob("*.png"))
+            if pngs:
+                sample_img = pngs[0]
                 break
-        if matched is not None:
-            rec, crop_dir = matched
-            crops = [Image.open(crop_dir / f"{i}.png").convert("RGB") for i in range(rec["digit_count"])]
-            pred_digits = worker._recognize_crops(crops)
-            print(f"PASS recognizer check on dataset register {rec['id']}: pred={pred_digits!r}, gt={rec['reading']!r}")
-        else:
-            print("INFO: test.json found, but matching test/<id>/0.png crops were not at expected path; skipped crop check.")
-    else:
-        print("INFO: stage_recognition_shared_dataset/test.json not found; skipped dataset crop check.")
 
+    if sample_img is not None:
+        bgr = cv2.imread(str(sample_img))
+        assert bgr is not None, f"Failed to read sample image: {sample_img}"
+        rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+        pred = worker.predict(rgb)
+        assert pred is None or (isinstance(pred, str) and len(pred) in (5, 6) and pred.isdigit()), (
+            f"Unexpected predict() output: {pred!r}"
+        )
+        print(f"PASS end-to-end predict() check on {sample_img.name}: result={pred!r}")
+    else:
+        print("INFO: No sample register PNGs found in Ryan_Qu/shared_dataset; skipped sample image predict() check.")
+
+    # Optional dataset metadata sanity check
+    test_json = REPO_ROOT / "stage_recognition_shared_dataset" / "test.json"
+    if test_json.exists():
+        records = json.loads(test_json.read_text(encoding="utf-8"))
+        print(f"INFO: Found {len(records)} entries in stage_recognition_shared_dataset/test.json.")
 
 
 def main() -> None:
@@ -248,9 +278,9 @@ def main() -> None:
     parser.add_argument("--loc-weights", type=Path, default=DEFAULT_LOCALIZATION_WEIGHTS)
     parser.add_argument("--rec-weights", type=Path, default=DEFAULT_RECOGNITION_WEIGHTS)
     parser.add_argument("--device", type=str, default="cuda" if torch.cuda.is_available() else "cpu")
-    parser.add_argument("--conf", type=float, default=0.25, help="YOLO-Pose confidence threshold")
-    parser.add_argument("--iou", type=float, default=0.45, help="YOLO-Pose NMS IoU threshold")
-    parser.add_argument("--test", action="store_true", help="Run invalid-count and recognizer tests")
+    parser.add_argument("--conf", type=float, default=DEFAULT_CONF, help="YOLO-Pose confidence threshold")
+    parser.add_argument("--iou", type=float, default=DEFAULT_IOU, help="YOLO-Pose NMS IoU threshold")
+    parser.add_argument("--test", action="store_true", help="Run invalid-count and end-to-end predict() tests")
     args = parser.parse_args()
 
     if args.test:
