@@ -220,19 +220,27 @@ def run_tests(loc_weights: Path, rec_weights: Path, device: str) -> None:
     assert invalid_result is None, f"Expected None for blank image, got {invalid_result!r}"
     print("PASS invalid-count test (0 detections -> None)")
 
-    sample_root = REPO_ROOT / "stage_recognition_shared_dataset"
+        sample_root = REPO_ROOT / "stage_recognition_shared_dataset"
     test_json = sample_root / "test.json"
     if test_json.exists():
         import json
         records = json.loads(test_json.read_text(encoding="utf-8"))
-        if records:
-            rec = records[0]
-            crop_dir = sample_root / "test" / rec["id"]
+        matched = None
+        for rec in records:
+            candidate_dir = sample_root / "test" / rec["id"]
+            if (candidate_dir / "0.png").exists():
+                matched = (rec, candidate_dir)
+                break
+        if matched is not None:
+            rec, crop_dir = matched
             crops = [Image.open(crop_dir / f"{i}.png").convert("RGB") for i in range(rec["digit_count"])]
             pred_digits = worker._recognize_crops(crops)
             print(f"PASS recognizer check on dataset register {rec['id']}: pred={pred_digits!r}, gt={rec['reading']!r}")
+        else:
+            print("INFO: test.json found, but matching test/<id>/0.png crops were not at expected path; skipped crop check.")
     else:
         print("INFO: stage_recognition_shared_dataset/test.json not found; skipped dataset crop check.")
+
 
 
 def main() -> None:
