@@ -1,4 +1,4 @@
-# EXP18: single-digit pose ablation reproducibility pipeline
+# Single-Digit Localization Training and Evaluation
 
 This is a simplified, fresh-run implementation of the EXP18 pipeline. E1–E4 share the same scripts; only the chosen training sources differ:
 
@@ -45,19 +45,13 @@ HTCondor transfers `data/Training_dataset.zip` and the scripts to each execution
 
 The locally inspected upload archive is about 872 MiB. [CHTC's file-transfer guide](https://chtc.cs.wisc.edu/uw-research-computing/htc-job-file-transfer/) recommends `/home` for files below 1 GB, subject to quota and current policy, so the default submit file uses `data/Training_dataset.zip`. If the actual downloaded file is larger or policy requires staging, place the archive in your own `/staging` area and replace the `data/Training_dataset.zip` entry in `chtc/train.sub` with your account-specific `osdf:///` or `file:///` URI. Keep its basename `Training_dataset.zip`; the worker reads that name in scratch. Do not assume the submit machine's local paths exist on the execution node.
 
-## Local Mac or Linux
+## Inference
 
-Use Python 3.10–3.12 and create a virtual environment. These scripts default to CPU; on a compatible Apple Silicon installation, `--device mps` may work. macOS execution has not been verified.
+To run inference on an image after installing the Python dependencies in `requirements.txt`:
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt gdown
-python download_dataset.py
-python prepare_dataset.py --experiment E3 --dataset-root data/Training_dataset --output prepared_E3
-python train.py --data prepared_E3/dataset/dataset.yaml --output runs --name E3 --device cpu
-python evaluate.py --data prepared_E3/dataset/dataset.yaml --weights runs/E3/weights/best.pt --split test --output runs --name E3_test --device cpu
-python inference.py --weights runs/E3/weights/best.pt --source /path/to/image_or_folder --output runs/predictions --device cpu
+python inference.py --weights ../../single_digit_BB_model_weight/best.pt \
+  --source /path/to/image.png --output runs/predictions --device cpu
 ```
 
-Training performs normal per-epoch validation, while test evaluation is a separate entry point. Inference saves annotated images and JSON pixel coordinates, connecting the four corners. Give input images distinct filename stems to prevent overwrites. The prepared YAML contains an absolute data path; rerun preparation or update its `path` if the data folder moves. Output directories should not already contain a run with the same name.
+The script saves a visualization and JSON containing the predicted four-corner keypoints in TL, BL, BR, TR order. Set `--device` to an available GPU when appropriate. Input filenames should have distinct stems to avoid overwriting results.
