@@ -1,0 +1,6 @@
+/data/
+/prepared_*/
+/runs/
+/logs/
+/outputs/
+__pycache__/

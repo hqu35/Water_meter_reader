@@ -27,3 +27,6 @@ __pycache__/
 
 # Pretrained initialization for reproducibility
 !/single_digit_BB_reproduce/reproduction_pipeline/weights/yolo26n-pose.pt
+
+# Local shared training dataset archive
+/Training_dataset.zip

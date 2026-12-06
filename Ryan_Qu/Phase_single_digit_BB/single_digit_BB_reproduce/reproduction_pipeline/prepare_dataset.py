@@ -1,25 +1,21 @@
 #!/usr/bin/env python3
-"""Unpack the supplied datasets and build an experiment in local scratch."""
+"""Combine the prepared datasets into one experiment dataset."""
 from pathlib import Path
-from zipfile import ZipFile
 import argparse, json, math, shutil
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--experiment', choices=['E1','E2','E3','E4'], required=True)
-parser.add_argument('--archives', type=Path, required=True, help='Folder containing real.zip, diffusion.zip and graphics.zip')
+parser.add_argument('--dataset-root', type=Path, required=True, help='Folder containing the three datasets')
 parser.add_argument('--output', type=Path, required=True, help='New output directory; must not already exist')
 args = parser.parse_args()
 experiment = args.experiment
 root = args.output.resolve()
 root.mkdir(parents=True, exist_ok=False)
 (root / 'results').mkdir()
-source = root / 'source'; data = root / 'dataset'
-for archive in ('real.zip', 'diffusion.zip', 'graphics.zip'):
-    with ZipFile(args.archives / archive) as z:
-        z.extractall(source)
-real = source / 'YOLO_Pose_detection_training_set_manual_label'
-diff = source / 'diffusion_pose_dataset'
-graphics = source / 'graphics_pose_dataset'
+data = root / 'dataset'
+real = args.dataset_root / 'YOLO_Pose_detection_training_set_manual_label'
+diff = args.dataset_root / 'diffusion_pose_dataset'
+graphics = args.dataset_root / 'graphics_pose_dataset'
 for split in ('train', 'val', 'test'):
     for kind in ('images', 'labels'):
         (data / kind / split).mkdir(parents=True, exist_ok=True)
@@ -48,4 +44,3 @@ if experiment != 'E1':
 (data / 'dataset.yaml').write_text(f'path: {data}\ntrain: images/train\nval: images/val\ntest: images/test\nnames:\n  0: digit_slot\nkpt_shape: [4, 2]\n')
 (root / 'results' / 'dataset_counts.json').write_text(json.dumps(counts, indent=2)+'\n')
 print('DATASET_COUNTS', counts, flush=True)
-shutil.rmtree(source)
