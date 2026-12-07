@@ -42,8 +42,10 @@ intended for training the final digit recognition model.
 
 ![Diffusion-generated register images with digit-window quadrilateral annotations](assets/phase2_synthetic_data_demo.png)
 
-The graphics dataset provides five lighting styles. The examples below show
-the original images alongside their four-corner digit-window annotations.
+The graphics dataset is designed to simulate **blurry and noisy samples**
+for digit-window localization. It includes five lighting styles, with blur
+and image degradation applied. The examples below show the original graphics
+images alongside their four-corner digit-window annotations.
 
 ![Graphics-generated register images and digit-window annotations](assets/phase2_graphics_data_demo.png)
 
