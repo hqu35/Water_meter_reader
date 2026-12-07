@@ -6,7 +6,14 @@ Training stopped after 16 epochs. The checkpoint selected by validation accuracy
 
 The grouped test split contains 513 original files; each is evaluated in its original orientation and after a 180-degree rotation. These paired samples are not independent images. The dataset includes Roboflow images with pre-existing resizing and augmentation, so results do not establish accuracy on all meters.
 
+## Training and evaluation plots
+
+![Orientation classifier training and validation curves](training_curves.png)
+
+![Orientation classifier test confusion matrix](confusion_matrix.png)
+
 - `training_curves.png`: training and validation loss and accuracy.
+- `confusion_matrix.png`: held-out orientation sample confusion matrix.
 - `final_metrics.json`: run configuration, training summary and held-out test metrics.
 - `../Orientation_Weight/best.pt`: validation-selected checkpoint.
 - `../outputs/orientation_colab_run/`: complete downloaded local run artifacts.
