@@ -24,6 +24,14 @@ its orientation, locates individual digit windows, and recognizes the reading.
    and are passed to a ResNet-18 and Transformer, which predicts each digit and
    returns the complete reading as a string, preserving leading zeros.
 
+### System architecture
+
+![Water-meter reading method overview](assets/water_meter_method_overview.svg)
+
+The diagram shows five digit crops as an example; Worker B also supports
+six-digit registers. The Transformer processes digit features; the ViT in
+Phase I.5 is the image-based orientation classifier.
+
 ## Synthetic Data Generation — Phase II
 
 These register images were generated using diffusion models for the Phase II
@@ -39,13 +47,13 @@ intended for training the final digit recognition model.
 | Component | Location | Responsibility |
 | --- | --- | --- |
 | Register worker | [Manus_Kumer/register_worker.py](Manus_Kumer/register_worker.py) | Combines register detection, rectification, and orientation correction. |
-| Reading worker | [Reilly_Tom/](Reilly_Tom/) | Assigned digit-localization and recognition integration. The `ReadingWorker` implementation is not yet present in this checkout. |
-| End-to-end orchestration | [Jiwoo_Hong/end_to_end/](Jiwoo_Hong/end_to_end/) | Pipeline, evaluation code, and notebook that connect the two workers. The real pipeline requires an available `ReadingWorker`. |
+| Reading worker | [Reilly_Tom/reading_worker.py](Reilly_Tom/reading_worker.py) | Combines digit-window localization, rectification, and recognition. |
+| End-to-end orchestration | [Jiwoo_Hong/end_to_end/](Jiwoo_Hong/end_to_end/) | Pipeline, evaluation code, and notebook connecting both workers. |
 
-The integration code is a framework for the complete pipeline; it should not
-be presented as a finished end-to-end evaluation until both workers and the
-chosen evaluation data are available. Component test metrics measure their
-own tasks and are not equivalent to end-to-end reading accuracy.
+The two workers are connected and have been evaluated end to end. The notebook
+defaults to mock mode; set `RUN_MODE` to `real` and provide the evaluation data
+to run actual inference. Component metrics measure their own tasks and are not
+equivalent to end-to-end reading accuracy.
 
 ## Models and experiments
 
@@ -54,7 +62,7 @@ own tasks and are not equivalent to end-to-end reading accuracy.
 | Register detection | [Phase detection](Ryan_Qu/Phase_detection/README.md); [training and evaluation notebook](Ryan_Qu/Phase_detection/stage1_train_and_evaluate_colab.ipynb) | [Detection results](Ryan_Qu/Phase_detection/Detection_Result/README.md) | [best.pt](Ryan_Qu/Phase_detection/Detection_Model_Weight/best.pt) |
 | Orientation classification | [Phase orientation classifier](Ryan_Qu/Phase_orientation_classifier/README.md); [Colab notebook](Ryan_Qu/Phase_orientation_classifier/orientation_train_and_evaluate_colab.ipynb) | [Classifier results](Ryan_Qu/Phase_orientation_classifier/Classifier_Experiment_Results/README.md) | [best.pt](Ryan_Qu/Phase_orientation_classifier/Orientation_Weight/best.pt) |
 | Digit localization | [Phase single-digit BB](Ryan_Qu/Phase_single_digit_BB/README.md); [reproduction pipeline](Ryan_Qu/Phase_single_digit_BB/single_digit_BB_reproduce/reproduction_pipeline/README.md) | [E0–E4 ablation results](Ryan_Qu/Phase_single_digit_BB/Single_Digit_Bounding_Box_Result/README.md) | [E3 best.pt](Ryan_Qu/Phase_single_digit_BB/single_digit_BB_model_weight/best.pt) |
-| Digit recognition | [Stage III](Jiwoo_Hong/stage3/README.md); [recognition inference](Jiwoo_Hong/stage3/integration/README.md) | [Recognition results](Jiwoo_Hong/stage3/Recognition_Results/README.md) | [best_model.pt](Jiwoo_Hong/stage3/integration/best_model.pt) |
+| Digit recognition | [Stage III](Jiwoo_Hong/Phase_reading_from_single_BB/README.md); [recognition inference](Jiwoo_Hong/Phase_reading_from_single_BB/integration/README.md) | [Recognition results](Jiwoo_Hong/Phase_reading_from_single_BB/Recognition_Results/README.md) | [best_model.pt](Jiwoo_Hong/Phase_reading_from_single_BB/integration/best_model.pt) |
 
 Ryan's `*_reproduce` directories contain model preparation and reproduction
 code. The `*_Result` and `*_Results` directories contain experiment reports,
@@ -67,6 +75,23 @@ The Phase II [geometry filter](Ryan_Qu/Phase_single_digit_BB/single_digit_BB_rep
 is included in its reproduction inference script. Its 0.25 confidence and
 65%-of-median-width settings were explored on evaluation examples and need
 independent validation; other integration workers must explicitly call it.
+
+## End-to-End Evaluation
+
+The complete pipeline achieved **85.71% exact-reading accuracy (180 / 210)** on
+the supplied evaluation set. All 210 images are included in the denominator:
+29 returned an incorrect reading and one failed at digit localization. The
+set comprises 111 reviewed samples and 99 manually labeled Phase II test
+samples. Worker B used confidence 0.25, NMS IoU 0.45, and the geometry filter
+with a 65%-of-median-width threshold.
+
+This is an exploratory result, not a fully independent benchmark: 42 images
+match Phase I training data and six match its validation data; Phase II
+synthetic-data provenance and some Stage III source relationships remain
+uncertain. Excluding the 48 confirmed Phase I training/validation overlaps
+gives **83.95% (136 / 162)**. The geometry threshold was also chosen using
+evaluation examples. See the [end-to-end results and limitations](Jiwoo_Hong/end_to_end/final_results/README.md)
+for the full configuration, cohort breakdown, and overlap analysis.
 
 ## Data and setup
 
