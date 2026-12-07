@@ -11,6 +11,15 @@ This report presents the `notebook_run_new` reproduction of the YOLO11n-OBB regi
 
 Ultralytics 8.4.0 evaluates OBB localization using probabilistic rotated IoU. These metrics do not measure orientation classification or digit recognition.
 
+## Training and evaluation plots
+
+The training plot includes training losses and validation metrics across epochs.
+The confusion matrix summarizes the held-out test detections.
+
+![Stage I training loss and validation curves](Training_Result/stage1_obb_results.png)
+
+![Stage I held-out test confusion matrix](Evaluation_Result/confusion_matrix.png)
+
 - `Training_Result/stage1_obb_results.png`: training loss and validation curves.
 - `Model_Weight/best.pt`: validation-selected model checkpoint for inference.
 - `Evaluation_Result/final_metrics.json`: selected-checkpoint validation and held-out test metrics.
