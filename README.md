@@ -47,7 +47,7 @@ Git; other experiment checkpoints and full training outputs may be ignored
 and available only locally. Phase II E0 was retrained in Colab; E1–E4 ran on
 CHTC. Consult the linked reports for configurations and limitations.
 
-The Phase II [geometry filter](Ryan_Qu/Phase_single_digit_BB/GEOMETRY_FILTER.md)
+The Phase II [geometry filter](Ryan_Qu/Phase_single_digit_BB/single_digit_BB_reproduce/reproduction_pipeline/README.md#digit-window-geometry-filter)
 is included in its reproduction inference script. Its 0.25 confidence and
 65%-of-median-width settings were explored on evaluation examples and need
 independent validation; other integration workers must explicitly call it.

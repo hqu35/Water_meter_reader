@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Predict four digit-slot keypoints and draw their quadrilateral."""
-import argparse, json, sys
+import argparse, json
 from pathlib import Path
 import cv2
 from ultralytics import YOLO
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from geometry_filter import CONFIDENCE_THRESHOLD, filter_digit_windows
 
 p = argparse.ArgumentParser(description=__doc__)

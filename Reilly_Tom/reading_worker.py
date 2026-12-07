@@ -63,7 +63,7 @@ REPO_ROOT = _find_repo_root(Path(__file__).resolve())
 STAGE3_DIR = REPO_ROOT / "Jiwoo_Hong" / "stage3"
 STAGE3_INTEGRATION_DIR = STAGE3_DIR / "integration"
 PREPARE_PY = REPO_ROOT / "Ryan_Qu" / "Phase_reading_from_single_BB" / "keyboard_digit_annotation" / "prepare.py"
-FILTER_PY = REPO_ROOT / "Ryan_Qu" / "Phase_single_digit_BB" / "geometry_filter.py"
+FILTER_PY = REPO_ROOT / "Ryan_Qu" / "Phase_single_digit_BB" / "single_digit_BB_reproduce" / "reproduction_pipeline" / "geometry_filter.py"
 
 DEFAULT_LOCALIZATION_WEIGHTS = (
     REPO_ROOT / "Ryan_Qu" / "Phase_single_digit_BB" / "single_digit_BB_model_weight" / "best.pt"
