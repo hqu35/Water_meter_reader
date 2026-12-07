@@ -24,6 +24,16 @@ its orientation, locates individual digit windows, and recognizes the reading.
    and are passed to a ResNet-18 and Transformer, which predicts each digit and
    returns the complete reading as a string, preserving leading zeros.
 
+## Synthetic Data Generation — Phase II
+
+These register images were generated using diffusion models for the Phase II
+synthetic data experiment. Each image has four-corner digit-window annotations
+for training the single-digit localization model. Generated digit appearances
+and numerical identities are not necessarily reliable, so this dataset is not
+intended for training the final digit recognition model.
+
+![Diffusion-generated register images with digit-window quadrilateral annotations](assets/phase2_synthetic_data_demo.png)
+
 ## Integration workers
 
 | Component | Location | Responsibility |
