@@ -24,6 +24,8 @@ For CUDA 12.6 wheels on Linux, install from `requirements-colab.txt`. For an alr
 
 ## Metrics and artifacts
 
+See [recognition results](Recognition_Results/README.md) for the available checkpoint metrics and artifact status.
+
 Each run directory contains `config.json`, `history.json`, `test_metrics.json`, and `best_model.pt`. The configuration records data and source hashes, the runtime and the run arguments. For checkpoint-only evaluation, pass `--eval-only runs/baseline/best_model.pt` and choose a fresh output directory.
 
 | Metric | Definition |

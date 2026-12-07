@@ -1,0 +1,18 @@
+{
+  "checkpoint": "../integration/best_model.pt",
+  "epoch": 3,
+  "split": "validation",
+  "initial_weights": "IMAGENET1K_V1",
+  "validation": {
+    "loss": 0.07858323230396343,
+    "digit_accuracy": 0.9817158931082982,
+    "correct_digit_count": 4188,
+    "digit_count": 4266,
+    "register_accuracy": 0.9247842170160296,
+    "correct_register_count": 750,
+    "register_count": 811,
+    "half_word_register_accuracy": 0.8523489932885906,
+    "correct_half_word_register_count": 254,
+    "half_word_register_count": 298
+  }
+}
