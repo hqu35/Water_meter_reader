@@ -160,6 +160,41 @@ def tally(rows):
     }
 
 
+def stage1_overlap_sensitivity(rows):
+    """Recalculate exact match on saved rows using the Stage I file-hash audit."""
+    groups = {"overall": rows, **{subset: [row for row in rows if row["subset"] == subset]
+                                 for subset in SUBSETS}}
+    scenarios = {
+        "exclude_training": {"train"},
+        "exclude_validation": {"val"},
+        "exclude_training_and_validation": {"train", "val"},
+    }
+    result = {}
+    for group, group_rows in groups.items():
+        splits_by_id = {
+            row["manifest_id"]: {match["split"] for match in row["stage1_detection_matches"]}
+            for row in group_rows
+        }
+        if len(splits_by_id) != len(group_rows):
+            raise ValueError("Duplicate evaluation manifest IDs")
+        result[group] = {
+            "matched_both_training_and_validation": sum(
+                {"train", "val"} <= splits for splits in splits_by_id.values()
+            ),
+        }
+        for scenario, excluded_splits in scenarios.items():
+            excluded_ids = {image_id for image_id, splits in splits_by_id.items()
+                            if excluded_splits & splits}
+            retained = [row for row in group_rows if row["manifest_id"] not in excluded_ids]
+            result[group][scenario] = {
+                "excluded_images": len(excluded_ids),
+                "excluded_exact_matches": sum(row["exact_match"] for row in group_rows
+                                              if row["manifest_id"] in excluded_ids),
+                **tally(retained),
+            }
+    return result
+
+
 def cohort_audit(rows):
     return {
         "stage1_exact_file_matches_by_split": dict(Counter(
@@ -243,12 +278,22 @@ def render_figures(summary, examples, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--inference-output", type=Path, required=True)
-    parser.add_argument("--stage3-archive", type=Path, required=True)
-    parser.add_argument("--dryad-recognition-archive", type=Path, required=True)
-    parser.add_argument("--original-training-bundle", type=Path, required=True)
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--inference-output", type=Path)
+    inputs.add_argument("--saved-predictions", type=Path,
+                        help="Audited predictions.jsonl for Stage I overlap sensitivity only")
+    parser.add_argument("--stage3-archive", type=Path)
+    parser.add_argument("--dryad-recognition-archive", type=Path)
+    parser.add_argument("--original-training-bundle", type=Path)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.saved_predictions is not None:
+        rows = [json.loads(line) for line in args.saved_predictions.read_text(encoding="utf-8").splitlines()]
+        args.output.mkdir(parents=True, exist_ok=True)
+        write_json(args.output / "stage1_overlap_sensitivity.json", stage1_overlap_sensitivity(rows))
+        return
+    if None in (args.stage3_archive, args.dryad_recognition_archive, args.original_training_bundle):
+        parser.error("--inference-output requires all three audit archives")
     raw = args.inference_output
     rows = [json.loads(line) for line in (raw / "predictions.jsonl").read_text(encoding="utf-8").splitlines()]
     config = read_json(raw / "evaluation_config.json")
@@ -269,6 +314,7 @@ def main():
     save_results(rows, summary, args.output)
     write_json(args.output / "evaluation_config.json", config)
     write_json(args.output / "representative_outputs.json", examples)
+    write_json(args.output / "stage1_overlap_sensitivity.json", stage1_overlap_sensitivity(rows))
     render_figures(summary, examples, args.output)
     print(json.dumps(summary, indent=2))
 

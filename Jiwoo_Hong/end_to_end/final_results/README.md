@@ -16,6 +16,26 @@ An exact match requires the complete predicted string to equal the final manifes
 
 [Full per-image predictions and overlap evidence](predictions.jsonl) · [Summary metrics and failure counts](summary.json) · [Representative outcomes figure](representative_outputs.png) · [Representative outcomes as JSON](representative_outputs.json)
 
+## Accuracy after Stage I overlap exclusions
+
+These are post hoc calculations from the saved predictions. Exclusions use exact PNG file-hash matches to the Stage I **detector** selection. All 42 training matches and all six validation matches occur in `phase2test`. No image matches both splits, so excluding their union removes 48 unique images. The four detector test matches in `reviewed111` stay in the analysis.
+
+| Stage I exclusions | Overall | reviewed111 | phase2test |
+| --- | ---: | ---: | ---: |
+| Training only (42 images) | 142/168 (84.52%) | 91/111 (81.98%) | 51/57 (89.47%) |
+| Validation only (6 images) | 174/204 (85.29%) | 91/111 (81.98%) | 83/93 (89.25%) |
+| Training and validation (48 unique images) | 136/162 (83.95%) | 91/111 (81.98%) | 45/51 (88.24%) |
+
+The single Worker B failure in `reviewed111` stays in every denominator. Worker A and input failures remain zero. Training and validation exposures are separate categories. The filtered scores still have unresolved Stage III provenance for every retained `phase2test` image and possible Stage II exposure. The Stage III audit found no training matches among the 111 `reviewed111` cases checked. [Exclusion counts and failure breakdown](stage1_overlap_sensitivity.json)
+
+To reproduce this table using the committed predictions:
+
+```bash
+python -m Jiwoo_Hong.end_to_end.summarize_final \
+  --saved-predictions Jiwoo_Hong/end_to_end/final_results/predictions.jsonl \
+  --output /absolute/path/to/output
+```
+
 ## Overlap evidence
 
 - **Stage I detection.** Joined archived PNG SHA-256 values against the frozen detector selection. In phase2test, 42 photos matched detector training files and six matched validation files. Four reviewed111 photos matched detector test files. The 42 training matches are confirmed end-to-end training overlap. [Stage I detector source selection](../../../Ryan_Qu/Phase_detection/Dataset_Manifest/stage1_original_selection.json)
