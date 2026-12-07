@@ -63,6 +63,7 @@ REPO_ROOT = _find_repo_root(Path(__file__).resolve())
 STAGE3_DIR = REPO_ROOT / "Jiwoo_Hong" / "stage3"
 STAGE3_INTEGRATION_DIR = STAGE3_DIR / "integration"
 PREPARE_PY = REPO_ROOT / "Ryan_Qu" / "Phase_reading_from_single_BB" / "keyboard_digit_annotation" / "prepare.py"
+FILTER_PY = REPO_ROOT / "Ryan_Qu" / "Phase_single_digit_BB" / "geometry_filter.py"
 
 DEFAULT_LOCALIZATION_WEIGHTS = (
     REPO_ROOT / "Ryan_Qu" / "Phase_single_digit_BB" / "single_digit_BB_model_weight" / "best.pt"
@@ -74,6 +75,7 @@ if str(STAGE3_DIR) not in sys.path:
 
 _prepare_mod = _load_module_from_path("task_b_prepare", PREPARE_PY)
 rectify = _prepare_mod.rectify
+filter_digit_windows = _load_module_from_path("task_b_geometry_filter", FILTER_PY).filter_digit_windows
 
 _infer_mod = _load_module_from_path("task_b_infer", STAGE3_INTEGRATION_DIR / "infer.py")
 _dataset_mod = _load_module_from_path("task_b_stage3_dataset", STAGE3_DIR / "water_meter_stage3_dataset.py")
@@ -106,7 +108,7 @@ def fit_crop_to_64x32(crop_bgr: np.ndarray) -> Image.Image:
     return canvas
 
 
-def _extract_quadrilaterals_from_result(result: Any, image_shape: tuple[int, int]) -> list[np.ndarray]:
+def _extract_quadrilaterals_from_result(result: Any, image_shape: tuple[int, int], keep: list[int]) -> list[np.ndarray]:
     """Extract TL, BL, BR, TR 4-point quadrilaterals and sort left-to-right by mean X."""
     if result.keypoints is None or result.keypoints.xy is None:
         return []
@@ -124,8 +126,8 @@ def _extract_quadrilaterals_from_result(result: Any, image_shape: tuple[int, int
     h_img, w_img = image_shape[:2]
     detections: list[tuple[float, np.ndarray]] = []
 
-    for det_kpts in kpts_xy:
-        quad = det_kpts[:4, :2].copy()
+    for index in keep:
+        quad = kpts_xy[index, :4, :2].copy()
         if not np.isfinite(quad).all():
             continue
         quad[:, 0] = np.clip(quad[:, 0], 0.0, max(0.0, float(w_img - 1)))
@@ -213,7 +215,18 @@ class ReadingWorker:
             print("[ReadingWorker] Detected 0 digits (expected 5 or 6); returning None.")
             return None
 
-        quads = _extract_quadrilaterals_from_result(results[0], register_bgr.shape)
+        result = results[0]
+        if result.boxes is None or result.keypoints is None:
+            return None
+        boxes = result.boxes.xyxy.cpu().numpy()
+        points = result.keypoints.xy.cpu().numpy()
+        scores = result.boxes.conf.cpu().numpy()
+        proposals = [
+            {"box": box.tolist(), "quad": quad.tolist(), "score": float(score)}
+            for box, quad, score in zip(boxes, points, scores)
+        ]
+        keep, _ = filter_digit_windows(proposals)
+        quads = _extract_quadrilaterals_from_result(result, register_bgr.shape, keep)
         digit_count = len(quads)
         if digit_count not in (5, 6):
             print(f"[ReadingWorker] Detected {digit_count} digits (expected 5 or 6); returning None.")
@@ -241,36 +254,23 @@ def run_tests(loc_weights: Path, rec_weights: Path, device: str) -> None:
     assert invalid_result is None, f"Expected None for blank image, got {invalid_result!r}"
     print("PASS invalid-count test (0 detections -> None)")
 
-    # 2. Success test: run end-to-end predict() on a sample register image if available
-    sample_dirs = [
-        REPO_ROOT / "Ryan_Qu/shared_dataset/clear_1500",
-        REPO_ROOT / "Ryan_Qu/shared_dataset/clear_noise_500",
-    ]
-    sample_img: Path | None = None
-    for sdir in sample_dirs:
-        if sdir.exists():
-            pngs = sorted(sdir.glob("*.png"))
-            if pngs:
-                sample_img = pngs[0]
-                break
-
-    if sample_img is not None:
-        bgr = cv2.imread(str(sample_img))
-        assert bgr is not None, f"Failed to read sample image: {sample_img}"
+    # Exercise the bundled samples without requiring local shared datasets.
+    sample_dir = Path(__file__).with_name("test_images")
+    samples = sorted(sample_dir.glob("*.png"))
+    if not samples:
+        raise FileNotFoundError(f"No test images found in {sample_dir}")
+    for sample in samples:
+        bgr = cv2.imread(str(sample))
+        if bgr is None:
+            raise ValueError(f"Cannot read {sample}")
         rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
-        pred = worker.predict(rgb)
-        assert pred is None or (isinstance(pred, str) and len(pred) in (5, 6) and pred.isdigit()), (
-            f"Unexpected predict() output: {pred!r}"
-        )
-        print(f"PASS end-to-end predict() check on {sample_img.name}: result={pred!r}")
-    else:
-        print("INFO: No sample register PNGs found in Ryan_Qu/shared_dataset; skipped sample image predict() check.")
-
-    # Optional dataset metadata sanity check
-    test_json = REPO_ROOT / "stage_recognition_shared_dataset" / "test.json"
-    if test_json.exists():
-        records = json.loads(test_json.read_text(encoding="utf-8"))
-        print(f"INFO: Found {len(records)} entries in stage_recognition_shared_dataset/test.json.")
+        prediction = worker.predict(rgb)
+        assert prediction is None or (
+            isinstance(prediction, str)
+            and len(prediction) in (5, 6)
+            and prediction.isdigit()
+        ), f"Unexpected prediction: {prediction!r}"
+        print(f"{sample.name}: {prediction if prediction is not None else 'no reading'}")
 
 
 def main() -> None:

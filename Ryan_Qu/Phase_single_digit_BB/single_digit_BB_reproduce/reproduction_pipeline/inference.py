@@ -14,7 +14,7 @@ p.add_argument('--weights', required=True, help='Path to a trained pose model ch
 p.add_argument('--output', default='runs/inference')
 p.add_argument('--device', default='cpu')
 p.add_argument('--conf', type=float, default=CONFIDENCE_THRESHOLD,
-               help='YOLO confidence threshold; geometry filtering also requires 0.70')
+               help='YOLO confidence threshold; geometry filtering also requires 0.25')
 a = p.parse_args()
 out = Path(a.output); out.mkdir(parents=True, exist_ok=True)
 model = YOLO(a.weights)

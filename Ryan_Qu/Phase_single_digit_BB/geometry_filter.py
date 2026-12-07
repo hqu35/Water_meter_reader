@@ -60,7 +60,7 @@ def filter_detections(detections, profile):
 
 
 # Exploratory settings selected using the 111-image end-to-end evaluation set.
-CONFIDENCE_THRESHOLD = 0.70
+CONFIDENCE_THRESHOLD = 0.25
 MINIMUM_WIDTH_RATIO = 0.65
 PROFILE = {'minimum': 0.30, 'vertical': 0.85}
 
