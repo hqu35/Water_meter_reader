@@ -1,0 +1,47 @@
+[
+  {
+    "manifest_id": "dryad__6d_train_train1620",
+    "image": "images/reviewed111__train4205.png",
+    "subset": "reviewed111",
+    "expected": "000009",
+    "predicted": "000009",
+    "error": null,
+    "outcome": "exact match"
+  },
+  {
+    "manifest_id": "dryad__6d_train_train311",
+    "image": "images/reviewed111__train13773.png",
+    "subset": "reviewed111",
+    "expected": "057670",
+    "predicted": "007670",
+    "error": null,
+    "outcome": "wrong reading"
+  },
+  {
+    "manifest_id": "dryad__6d_train_train479",
+    "image": "images/reviewed111__train15711.png",
+    "subset": "reviewed111",
+    "expected": "000054",
+    "predicted": null,
+    "error": "No reading",
+    "outcome": "worker_b"
+  },
+  {
+    "manifest_id": "phase2test__train10961",
+    "image": "images/phase2test__train10961.png",
+    "subset": "phase2test",
+    "expected": "001814",
+    "predicted": "001814",
+    "error": null,
+    "outcome": "exact match"
+  },
+  {
+    "manifest_id": "phase2test__train15219",
+    "image": "images/phase2test__train15219.png",
+    "subset": "phase2test",
+    "expected": "00018",
+    "predicted": "00019",
+    "error": null,
+    "outcome": "wrong reading"
+  }
+]

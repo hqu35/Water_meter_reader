@@ -1,0 +1,2 @@
+Repository sample prediction: 00489; RGB crop [102, 378, 3]
+[ReadingWorker] Detected 4 digits (expected 5 or 6); returning None.

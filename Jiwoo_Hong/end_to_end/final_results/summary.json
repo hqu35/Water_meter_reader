@@ -1,0 +1,79 @@
+{
+  "overall": {
+    "total_examples": 210,
+    "exact_matches": 180,
+    "exact_match_accuracy": 0.8571428571428571,
+    "incorrect_readings": 29,
+    "failure_counts": {
+      "input": 0,
+      "worker_a": 0,
+      "worker_b": 1
+    }
+  },
+  "reviewed111": {
+    "total_examples": 111,
+    "exact_matches": 91,
+    "exact_match_accuracy": 0.8198198198198198,
+    "incorrect_readings": 19,
+    "failure_counts": {
+      "input": 0,
+      "worker_a": 0,
+      "worker_b": 1
+    }
+  },
+  "phase2test": {
+    "total_examples": 99,
+    "exact_matches": 89,
+    "exact_match_accuracy": 0.898989898989899,
+    "incorrect_readings": 10,
+    "failure_counts": {
+      "input": 0,
+      "worker_a": 0,
+      "worker_b": 0
+    }
+  },
+  "overlap_audit": {
+    "overall": {
+      "stage1_exact_file_matches_by_split": {
+        "test": 4,
+        "val": 6,
+        "train": 42
+      },
+      "stage3_source_join": {
+        "absent_from_all_stage3_splits": 39,
+        "test": 72,
+        "no_recognition_source_id": 99
+      },
+      "stage3_confirmed_training_overlap": 0,
+      "stage3_exact_training_jpg_matches": 0,
+      "stage3_exact_validation_jpg_matches": 0,
+      "stage3_manifest_reading_differences": 4
+    },
+    "reviewed111": {
+      "stage1_exact_file_matches_by_split": {
+        "test": 4
+      },
+      "stage3_source_join": {
+        "absent_from_all_stage3_splits": 39,
+        "test": 72
+      },
+      "stage3_confirmed_training_overlap": 0,
+      "stage3_exact_training_jpg_matches": 0,
+      "stage3_exact_validation_jpg_matches": 0,
+      "stage3_manifest_reading_differences": 4
+    },
+    "phase2test": {
+      "stage1_exact_file_matches_by_split": {
+        "val": 6,
+        "train": 42
+      },
+      "stage3_source_join": {
+        "no_recognition_source_id": 99
+      },
+      "stage3_confirmed_training_overlap": 0,
+      "stage3_exact_training_jpg_matches": 0,
+      "stage3_exact_validation_jpg_matches": 0,
+      "stage3_manifest_reading_differences": 0
+    }
+  }
+}

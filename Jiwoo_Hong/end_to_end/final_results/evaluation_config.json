@@ -1,0 +1,96 @@
+{
+  "repository_commit": "a0e49560df825d9f3011c5f4fda5db77d7a5bab7",
+  "workers": {
+    "a": "Manus_Kumer.register_worker",
+    "b": "Reilly_Tom.reading_worker"
+  },
+  "worker_a": {
+    "confidence": 0.25,
+    "iou": 0.7,
+    "imgsz": 640,
+    "crop_margin_fraction": 0.03
+  },
+  "worker_b": {
+    "confidence": 0.25,
+    "iou": 0.45,
+    "imgsz_override": null,
+    "imgsz_effective": 640
+  },
+  "checkpoints": {
+    "detection": {
+      "path": "Ryan_Qu/Phase_detection/Detection_Model_Weight/best.pt",
+      "bytes": 6254443,
+      "sha256": "648dc6b191f3d61e335d111a0424096e72c4094e90a870fbbe297db2243d7819"
+    },
+    "orientation": {
+      "path": "Ryan_Qu/Phase_orientation_classifier/Orientation_Weight/best.pt",
+      "bytes": 86726637,
+      "sha256": "cb07731e5c5eacb7a82c9eb8f810542bf8cfd614ffb4562178b124bced46572b"
+    },
+    "localization": {
+      "path": "Ryan_Qu/Phase_single_digit_BB/single_digit_BB_model_weight/best.pt",
+      "bytes": 5830830,
+      "sha256": "5788d850048120e61d3ae6c7f689bd197cd046c5808ac0de6d4da4543a9843be"
+    },
+    "recognition": {
+      "path": "Jiwoo_Hong/stage3/integration/best_model.pt",
+      "bytes": 53235199,
+      "sha256": "35fda0da6723b9fb5ddd39c00abe53720439f74e615a26bb7d2a4bcc8fabfc4d"
+    }
+  },
+  "device": "cpu",
+  "torch_threads": 7,
+  "platform": "macOS-15.6.1-arm64-arm-64bit",
+  "python": "3.12.16",
+  "package_versions": {
+    "torch": "2.9.1",
+    "torchvision": "0.24.1",
+    "numpy": "2.2.6",
+    "Pillow": "12.2.0",
+    "opencv-python": "4.10.0.84",
+    "ultralytics": "8.4.0",
+    "timm": "1.0.31"
+  },
+  "image_decode": "Pillow ImageOps.exif_transpose, RGB uint8",
+  "archive": {
+    "name": "merged_e2e_dataset.zip",
+    "sha256": "22ab17952ad7c9e85ce6b84c7b2f910a49b3ffe5d1c0916a23c5699402d1975c",
+    "manifest_sha256": "0f9ced2d1c84d08913b3d99b1378280a521f926b7fcdc1333409028c575a096a",
+    "rows": 210,
+    "unique_image_file_hashes": 210
+  },
+  "repository_sample": {
+    "path": "Manus_Kumer/meter_photo.jpg",
+    "reading": "00489",
+    "upright_shape": [
+      102,
+      378,
+      3
+    ]
+  },
+  "overlap_sources": {
+    "stage1_selection_manifest": "Ryan_Qu/Phase_detection/Dataset_Manifest/stage1_original_selection.json",
+    "stage1_selection_manifest_sha256": "eb7f0a6e5b7310b6dc2da011c556dd1d7eac75ac1095021da55c1aa59ac1a22e",
+    "stage3_dataset_sha256": "8b2bd2ce5ce59f645dfe1c52e24d600ee94c361e6e5c4630f7a4297243197aa1",
+    "stage3_split_manifest_sha256": {
+      "train": "f2ffd96e5510db1ffe1267be31478690a340129ddcc03730fced00168e6c90d7",
+      "val": "73b12643e7fe60130541e91110077ba70d75ca43e62d82880001efa5e98294bb",
+      "test": "80d87dc0d9eebac7cfc9b55d71f3e54bf94a06d203ee4701e3d9244851b33150"
+    },
+    "stage3_manifest_counts": {
+      "train": 7292,
+      "val": 811,
+      "test": 2307
+    },
+    "stage3_train_val_original_jpgs_compared": {
+      "train": 7292,
+      "val": 811
+    },
+    "dryad_recognition_archive_sha256": "530b5c5f1564ca681777d3f712df866ef9c263697ab786dd78fe1233dd630cb1",
+    "original_training_bundle_sha256": "655c652484b5dc08ff19095b7cb74c79042c1089e0a53ba90f4d30903edfb90e",
+    "original_stage3_best_model_sha256": "35fda0da6723b9fb5ddd39c00abe53720439f74e615a26bb7d2a4bcc8fabfc4d"
+  },
+  "report_package_versions": {
+    "matplotlib": "3.11.2"
+  }
+}
