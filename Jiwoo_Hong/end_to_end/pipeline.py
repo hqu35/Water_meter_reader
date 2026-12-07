@@ -18,7 +18,7 @@ class Checkpoints:
     detection: Path = ROOT / "Ryan_Qu/Phase_detection/Detection_Model_Weight/best.pt"
     orientation: Path = ROOT / "Ryan_Qu/Phase_orientation_classifier/Orientation_Weight/best.pt"
     localization: Path = ROOT / "Ryan_Qu/Phase_single_digit_BB/single_digit_BB_model_weight/best.pt"
-    recognition: Path = ROOT / "Jiwoo_Hong/stage3/integration/best_model.pt"
+    recognition: Path = ROOT / "Jiwoo_Hong/Phase_reading_from_single_BB/integration/best_model.pt"
 
 
 @dataclass

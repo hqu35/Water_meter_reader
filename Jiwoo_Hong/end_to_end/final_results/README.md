@@ -51,7 +51,7 @@ Inference used the worker and pipeline code at [`a0e49560df825d9f3011c5f4fda5db7
 | Detection | `Ryan_Qu/Phase_detection/Detection_Model_Weight/best.pt` |
 | Orientation | `Ryan_Qu/Phase_orientation_classifier/Orientation_Weight/best.pt` |
 | Localization | `Ryan_Qu/Phase_single_digit_BB/single_digit_BB_model_weight/best.pt` |
-| Recognition | `Jiwoo_Hong/stage3/integration/best_model.pt` |
+| Recognition | `Jiwoo_Hong/Phase_reading_from_single_BB/integration/best_model.pt` |
 
 The recognition checkpoint matches the original epoch-3 best checkpoint byte for byte. The config records model, dataset and manifest hashes, package versions and effective settings. [Evaluation config](evaluation_config.json)
 
@@ -60,7 +60,7 @@ The recognition checkpoint matches the original epoch-3 best checkpoint byte for
 From the root of the follow-up branch, with Python 3.12, install the same dependencies and point `INPUTS` at the directory with the four input archives. Keep the input data and output scratch directory outside the checkout.
 
 ```bash
-python -m pip install -r Jiwoo_Hong/stage3/requirements.txt \
+python -m pip install -r Jiwoo_Hong/Phase_reading_from_single_BB/requirements.txt \
   -r Ryan_Qu/Phase_detection/environment_setup/requirements-stage1-obb.txt \
   timm==1.0.31 matplotlib==3.11.2
 

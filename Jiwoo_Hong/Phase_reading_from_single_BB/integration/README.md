@@ -8,11 +8,11 @@ SHA-256  35fda0da6723b9fb5ddd39c00abe53720439f74e615a26bb7d2a4bcc8fabfc4d
 
 ## Run the example
 
-Check out the PR #4 branch, `jiwoo/stage3-register-recognition`. From the repository root, run the commands below in a Python 3.12 environment.
+From the repository root, run the commands below in a Python 3.12 environment.
 
 ```bash
-python -m pip install -r Jiwoo_Hong/stage3/requirements.txt
-python Jiwoo_Hong/stage3/integration/infer.py --crops /path/to/ordered-digit-crops
+python -m pip install -r Jiwoo_Hong/Phase_reading_from_single_BB/requirements.txt
+python Jiwoo_Hong/Phase_reading_from_single_BB/integration/infer.py --crops /path/to/ordered-digit-crops
 ```
 
 The example loads the checkpoint on CPU, uses the training code's normalization and runs inference in evaluation mode. The checkpoint contains the full weights, so inference initialization needs no separate pretrained download.
