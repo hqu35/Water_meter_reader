@@ -12,11 +12,17 @@ its orientation, locates individual digit windows, and recognizes the reading.
    register crop and a rectified full-meter image. A ViT-Small classifier
    predicts the full image's orientation; its result corrects the crop by 0°
    or 180°.
-3. **Digit localization:** YOLO-Pose predicts a quadrilateral for each digit
-   window. An optional geometry filter removes inconsistent detections before
-   the windows are sorted and rectified.
-4. **Digit recognition:** a ResNet-18 and Transformer model reads the ordered
-   digit crops and returns a string, preserving leading zeros.
+3. **Digit localization and rectification:** YOLO-Pose predicts four corners
+   for each digit window in TL, BL, BR, TR order. Geometry filtering removes
+   inconsistent detections, and the remaining windows are sorted left to right.
+   For each quadrilateral, OpenCV computes a homography from its four predicted
+   corners to the corners of a rectangle. A perspective warp then extracts a
+   straightened digit crop, accounting for rotation and perspective distortion.
+4. **Digit recognition:** each rectified crop is resized while preserving its
+   aspect ratio, then centered on a black **64 × 32 pixel canvas** (height ×
+   width). The ordered RGB crops receive the recognition model's normalization
+   and are passed to a ResNet-18 and Transformer, which predicts each digit and
+   returns the complete reading as a string, preserving leading zeros.
 
 ## Integration workers
 
