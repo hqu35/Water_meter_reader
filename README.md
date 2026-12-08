@@ -19,8 +19,8 @@ its orientation, locates individual digit windows, and recognizes the reading.
    corners to the corners of a rectangle. A perspective warp then extracts a
    straightened digit crop, accounting for rotation and perspective distortion.
 4. **Digit recognition:** each rectified crop is resized while preserving its
-   aspect ratio, then centered on a black **64 × 32 pixel canvas** (height ×
-   width). The ordered RGB crops receive the recognition model's normalization
+   aspect ratio, then centered and padded with black pixels to **64 × 32 pixels**
+   (height × width). The ordered RGB crops receive the recognition model's normalization
    and are passed to a ResNet-18 and Transformer, which predicts each digit and
    returns the complete reading as a string, preserving leading zeros.
 
