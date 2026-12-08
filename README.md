@@ -59,11 +59,11 @@ images alongside their four-corner digit-window annotations.
 
 The two workers are connected and have been evaluated end to end. The
 [final end-to-end notebook](final/end_to_end.ipynb) runs the
-real workers and evaluates all 210 examples. To reproduce it, use Python 3.12,
-install the dependencies listed in the notebook, obtain `merged_e2e_dataset.zip`
-from the project team, and set `WATER_METER_E2E_ARCHIVE` to the ZIP path (or
-place it at `data/merged_e2e_dataset.zip`). The notebook verifies the archive
-and checkpoints before inference. Component metrics are not end-to-end accuracy.
+real workers on a sample image or an image specified by `IMAGE_PATH`. By
+default, `RUN_FULL_EVALUATION = False` displays saved results without rerunning
+the 210-image evaluation. Set it to `True` to rerun the full evaluation. See
+[final/README.md](final/README.md) for Python setup and the required evaluation
+archive. Component metrics are not end-to-end accuracy.
 
 ## Models and experiments
 
