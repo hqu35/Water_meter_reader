@@ -34,11 +34,18 @@ Phase I.5 is the image-based orientation classifier.
 
 ## Synthetic Data Generation — Phase II
 
-These register images were generated using diffusion models for the Phase II
-synthetic data experiment. Each image has four-corner digit-window annotations
-for training the single-digit localization model. Generated digit appearances
-and numerical identities are not necessarily reliable, so this dataset is not
-intended for training the final digit recognition model.
+These register images were generated with FLUX.3 for the Phase II synthetic
+data experiment. Each image has four-corner digit-window annotations for
+training the single-digit localization model. The generation workflow uses nine
+random real reference images from the Dryad recognition dataset for appearance
+and a graphics mask that distinguishes the central digit windows from the
+surrounding structural features. Although the generated images generally
+follow the prompt and mask, exact adherence to the intended geometry is not
+guaranteed. We used these synthetic images in the Phase II digit-localization
+ablation study, including E4, which combines diffusion-generated and
+graphics-generated data without real training images.
+
+![Schematic of the digit-window mask and surrounding structures](assets/digit_window_mask_explained.png)
 
 ![Diffusion-generated register images with digit-window quadrilateral annotations](assets/phase2_synthetic_data_demo.png)
 
